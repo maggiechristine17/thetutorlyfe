@@ -13,30 +13,29 @@
 <body>
 <div class="topbar"><div class="topbar-in">
   <div class="brand"><img src="img/logo.jpg" alt="The Tutor Lyfe logo"><span class="bn">The Tutor <span>Lyfe</span></span></div>
-  <nav role="tablist">
-    <button role="tab" data-tab="book" aria-selected="true">Home</button>
-    <button role="tab" data-tab="session" aria-selected="false" class="navgold">Tutoring sessions</button>
-    <button role="tab" data-tab="call" aria-selected="false" class="navgreen">Intro calls</button>
-    <button role="tab" data-tab="join" aria-selected="false">Tutor with us</button>
+  <nav role="tablist" aria-label="Tutoring website">
+    <button role="tab" id="tab-book" aria-controls="panel-book" data-tab="book" aria-selected="true">Home</button>
+    <button role="tab" id="tab-session" aria-controls="panel-session" data-tab="session" aria-selected="false" class="navgold">Tutoring sessions</button>
+    <button role="tab" id="tab-call" aria-controls="panel-call" data-tab="call" aria-selected="false" class="navgreen">Intro calls</button>
+    <button role="tab" id="tab-join" aria-controls="panel-join" data-tab="join" aria-selected="false">Tutor with us</button>
   </nav>
 </div></div>
 <main>
   <p role="note">Preview. Availability is simulated and submissions are disabled.</p>
   <!-- BOOK -->
-  <section data-panel="book">
+  <section role="tabpanel" id="panel-book" aria-labelledby="tab-book" data-panel="book">
     <div class="hero">
       <div>
         <span class="pill">📐 Algebra 1 · Geometry · Algebra 2 · SAT Math</span>
         <h1>High school math <em>tutoring</em></h1>
-        <p class="script">Daily personalized support.</p>
-        <p class="lead">Tutoring for high school students in Algebra 1, Geometry, Algebra 2 and SAT Math. We start with a diagnostic, teach what their class is covering each week, and track their practice between sessions.</p>
+        <p class="lead">Groups of two to four meet twice a week at $50 per hour. We start with a diagnostic, cover what students are learning in school, and offer personal support between sessions.</p>
         <div class="ctas">
-          <button class="btn" data-go="session">Preview tutoring</button>
-          <button class="btn ghost" data-go="call">Preview an intro call</button>
+          <button class="btn" data-go="call">Free intro call with Maggie</button>
+          <button class="btn ghost" data-go="session">One-on-one with Joe</button>
         </div>
       </div>
       <div class="photo">
-        <img src="img/maggie.jpg" alt="A Tutor Lyfe tutoring session">
+        <img src="img/maggie.jpg" alt="Maggie, founder of The Tutor Lyfe">
         <div class="badge"><span class="ic">🎓</span><div><b>Certified educators</b><small>Licensed &amp; credentialed</small></div></div>
         <div class="badge b2"><span class="ic">📈</span><div><b>10,000+ hours</b><small>combined tutoring experience</small></div></div>
       </div>
@@ -92,7 +91,7 @@
 
 
   <!-- BOOK A SESSION -->
-  <section data-panel="session" hidden>
+  <section role="tabpanel" id="panel-session" aria-labelledby="tab-session" data-panel="session" hidden>
     <div class="center"><h2>1-on-1 sessions with Joe</h2><p class="muted">Sample availability for a 60-minute session. Booking is disabled in this preview.</p></div>
     <div class="card" style="max-width:760px;margin:22px auto 0;display:flex;flex-wrap:wrap;gap:20px;align-items:center">
       <img src="img/joe.jpg" alt="Joe" style="width:120px;height:120px;object-fit:cover;object-position:top;border-radius:20px">
@@ -167,7 +166,7 @@
   </section>
 
   <!-- BOOK A CALL -->
-  <section data-panel="call" hidden>
+  <section role="tabpanel" id="panel-call" aria-labelledby="tab-call" data-panel="call" hidden>
     <div class="card" id="callBook" style="display:flex;gap:28px;align-items:center;flex-wrap:wrap">
       <img src="img/maggie.jpg" alt="Maggie, founder of The Tutor Lyfe" style="width:200px;height:250px;object-fit:cover;border-radius:18px;border:6px solid #fff;box-shadow:0 10px 30px rgba(60,60,40,.12);flex:0 0 auto">
       <div style="flex:1 1 320px">
@@ -202,7 +201,7 @@
   </section>
 
   <!-- TUTOR WITH US (recruiting, merged from the former separate page) -->
-  <section data-panel="join" hidden><div id="tj">
+  <section role="tabpanel" id="panel-join" aria-labelledby="tab-join" data-panel="join" hidden><div id="tj">
 
   <div class="hero" id="tj-top">
     <div>
