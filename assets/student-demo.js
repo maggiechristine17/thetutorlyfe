@@ -18,7 +18,7 @@ const BLOCKS = [
   {id:"tutor", icon:"💬", name:"AI Tutor", desc:"Get unstuck with guiding questions.", live:true},
   {id:"practice", icon:"✏️", name:"Practice", desc:"Master skills, one at a time.", live:true},
   {id:"game", icon:"🎮", name:"Progress Game", desc:"Earn coins by learning. Spend them on Pip's Dash.", live:true},
-  {id:"book", icon:"📅", name:"Book a Session", desc:"Pick a time with your tutor.", soon:["Students and parents pick an open time on their tutor's calendar and pay online.", "A confirmation arrives by email and text, and the session shows up for the tutor."]},
+  {id:"book", icon:"📅", name:"Book a Session", desc:"Pick a time with your tutor.", soon:["Students and parents pick an open time on their tutor's calendar and pay online.", "The confirmation email includes a calendar invitation and meeting link."]},
   {id:"library", icon:"📚", name:"My Library", desc:"Videos and worksheets from your tutor.", soon:["Videos, worksheets and notes the tutor chose for this student."]},
   {id:"goals", icon:"🎯", name:"My Goals", desc:"Goals you set with your tutor.", soon:["Goals the student and tutor set together in live sessions, with progress toward each one."]}
 ];
@@ -34,7 +34,7 @@ function home(){
   }));
 }
 function soon(b){
-  show(`<button class="back" id="back">← Dashboard</button><div class="card center"><div class="big">${b.icon}</div><h1>${b.name}</h1><p class="sub">Included in the real dashboard</p>${b.soon.map(l => `<p>${l}</p>`).join("")}</div>`);
+  show(`<button class="back" id="back">← Dashboard</button><div class="card center"><div class="big">${b.icon}</div><h1>${b.name}</h1>${b.soon.map(l => `<p>${l}</p>`).join("")}</div>`);
   on("back", home);
 }
 
@@ -63,7 +63,7 @@ function tutor(){
   show(`<button class="back" id="back">← Dashboard</button><h1>AI <em>Tutor</em></h1>
   <p class="sub">The tutor guides with questions and never just gives the answer. Pick a problem to try.</p>
   <div class="grid">${PROBLEMS.map((p, i) => `<button class="block" data-p="${i}"><span class="tile">${p.icon}</span><span><b>${p.label}</b><span>${p.prompt}</span></span></button>`).join("")}</div>
-  <p class="small" style="margin-top:14px">This simulation uses three set problems. In the real dashboard, students type, speak or photograph any problem, and interactive graphs pop up when they help.</p>`);
+  <p class="small" style="margin-top:14px">Choose one of the three sample problems.</p>`);
   on("back", home);
   app.querySelectorAll("[data-p]").forEach(el => el.addEventListener("click", () => runProblem(PROBLEMS[+el.dataset.p])));
 }
