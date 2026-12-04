@@ -3,3 +3,8 @@ wrangler.jsonc
 .github
 .assetsignore
 README.md
+.ai-work/
+.wrangler/
+node_modules/
+legacy/
+main1.html
