@@ -17,7 +17,7 @@ The same files serve the live site and the internal preview at `thetutorlyfe.jac
 
 - `data-preview-text="..."` gives an element its preview wording.
 - `data-live-only` marks something previews hide and switch off.
-- Booking links name only a path: `<a class="btn" href="#session" data-api-path="/book/joe">`.
+- Booking links name only a path: `<a class="btn" href="#hours" data-api-path="/office-hours">`.
 
 `assets/site-version.js` applies these and is the only file that names the booking servers.
 
@@ -26,3 +26,12 @@ The same files serve the live site and the internal preview at `thetutorlyfe.jac
 GitHub also builds the site the way Cloudflare does, without uploading anything (`wrangler deploy --dry-run`, using the Wrangler version locked in `tests/package-lock.json`). A failed "cloudflare-build" check on GitHub shows the error. It catches a broken `wrangler.jsonc`, a missing assets folder and files over Cloudflare's 25 MiB limit. It can't catch problems on Cloudflare's side, a compatibility date set in the future, or settings only the preview deploy uses.
 
 The booking pages and dashboard (api.thetutorlyfe.com) live in the separate repo `api.thetutorlyfe`.
+
+## Office hours
+
+The Office hours tab lists the small-group schedule and prices and links to the
+two signups on the booking server: `/office-hours` (weekly subscription, the
+main option) and `/office-hours/one-time` (individual weeks). The free intro
+call stays on the Book a call tab. One-on-one lesson booking with Joe is saved
+for later in `legacy/one-on-one-booking.html`, which is not published; the site
+check fails if a `/book/...` link comes back by accident.

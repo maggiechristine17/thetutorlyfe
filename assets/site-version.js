@@ -7,7 +7,7 @@
    index.html holds the live wording. For the preview:
      data-preview-text="..."  replaces an element's text
      data-live-only           hides an element and switches it off
-   Booking links name only a path: <a href="#session" data-api-path="/book/joe">. */
+   Booking links name only a path: <a href="#hours" data-api-path="/office-hours">. */
 (() => {
   const LIVE_SITES = ["thetutorlyfe.com", "www.thetutorlyfe.com"];
   const live = LIVE_SITES.includes(location.hostname);

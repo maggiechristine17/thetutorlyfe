@@ -1,8 +1,9 @@
 (() => {
   /* ---------- tabs ---------- */
-  const PANELS = ["book","session","tutors","try","call","join"];
+  const PANELS = ["book","hours","tutors","try","call","join"];
   const tabs = [...document.querySelectorAll('nav [data-tab]')];
   function show(name){
+    if(name === "session") name = "hours"; // older links to one-on-one booking
     if(!PANELS.includes(name)) name = "book";
     if(name !== "try" && window.simStop) window.simStop();
     window.scrollTo(0, 0);

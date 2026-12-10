@@ -33,10 +33,15 @@ const ADDRESSES = [
   ["localhost", "preview", "local copy"],
 ];
 // Booking links a parent must be able to see on each version.
-const VISIBLE_PATHS = { live: ["/book/joe", "/call/maggie", "/app"], preview: ["/book/joe", "/call/maggie"] };
+const VISIBLE_PATHS = {
+  live: ["/office-hours", "/office-hours/one-time", "/call/maggie", "/app"],
+  preview: ["/office-hours", "/office-hours/one-time", "/call/maggie"],
+};
+// One-on-one lesson booking is saved for later (legacy/one-on-one-booking.html).
+const HIDDEN_PATHS = /^\/book\//;
 // Preview-site wording that must never reach the live version or a crawler.
 // (The student-dashboard demo's own "Preview" feature tags are main's live wording.)
-const PREVIEW_WORDS = /this preview|Preview\. Availability|Preview (tutoring|an intro call|a free intro call|a tutoring session)|sample times|sample availability|\b(is|are) disabled\b/i;
+const PREVIEW_WORDS = /this preview|Preview\. Availability|Preview (tutoring|office hours|weekly signup|individual weeks|an intro call|a free intro call|a tutoring session)|sample times|sample availability|\b(is|are) disabled\b/i;
 const BOOKING_SERVER = /api\.thetutorlyfe\.com|thetutorlyfe\.jacobdanderson\.net|(buy|checkout)\.stripe\.com/;
 
 // Loads the real page in a frame at the same address, reads it the way a
@@ -134,6 +139,7 @@ try {
 
     for (const link of r.links) if (link.href !== api + link.path) where(`"${link.text}" goes to ${link.href}, expected ${api}${link.path}`);
     for (const path of VISIBLE_PATHS[version]) if (!r.links.some((link) => link.path === path && link.shown)) where(`no visible ${path} link`);
+    for (const link of r.links) if (HIDDEN_PATHS.test(link.path)) where(`"${link.text}" links to one-on-one booking (${link.path}), which is saved for later`);
     if (!live && r.links.some((link) => link.path === "/app" && link.shown)) where("sign-in link is visible");
     const other = live ? new URL(PREVIEW_API).host : new URL(LIVE_API).host;
     for (const url of r.urls) if (url.includes(other)) where(`page links to ${url}`);
