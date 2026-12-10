@@ -282,3 +282,6 @@
 #tj .mini .l{color:var(--muted);height:auto;text-align:center}
 #tj [hidden]{display:none!important}
 #tj [hidden]{display:none!important}
+/* Live or preview version, chosen by assets/site-version.js before the page appears */
+html[data-site="preview"] [data-live-only]{display:none!important}
+html[data-site="preview"]:not([data-ready]) [data-preview-text]{visibility:hidden}

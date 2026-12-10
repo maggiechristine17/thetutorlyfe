@@ -4,19 +4,23 @@ The main website for The Tutor Lyfe: `index.html` plus the `assets` and `img` fo
 
 Cloudflare (Worker `square-feather-ec59`) deploys this site automatically whenever `main` changes. Settings are in `wrangler.jsonc`; files listed in `.assetsignore` are not published.
 
-The `dev` branch is the internal preview at `thetutorlyfe.jacobdanderson.net`. It shows simulated booking availability, and its forms and sign-in are disabled.
+## Live and preview versions
 
-## Booking links
+The same files serve the live site and the internal preview at `thetutorlyfe.jacobdanderson.net`. The website's address picks the version, so `dev` can merge into `main` without edits:
 
-Booking buttons pick their server from the website's address, so `dev` can merge into `main` without editing links:
-
-| Website address | Booking server |
+| Website address | Version |
 | --- | --- |
-| `thetutorlyfe.com`, `www.thetutorlyfe.com` | `api.thetutorlyfe.com` |
-| Anything else: the internal preview, Cloudflare preview links, a local copy | `api.thetutorlyfe.jacobdanderson.net` |
+| `thetutorlyfe.com`, `www.thetutorlyfe.com` | Live: main's wording, booking through `api.thetutorlyfe.com`, working forms and sign-in, listed in search |
+| Anything else: the internal preview, Cloudflare preview links, a local copy | Preview: preview labels, sample times from `api.thetutorlyfe.jacobdanderson.net`, forms switched off, hidden from search |
 
-Write a booking link as `<a class="btn" href="#session" data-api-path="/book/joe">`. The `href` is only a fallback if the page script can't run. `assets/api-links.js` is the only file that names the servers.
+`index.html` holds the live wording, so search engines read the live page. In the page:
 
-`node tests/check-api-links.mjs` opens the site in headless Chrome under each address and checks where every booking link goes. GitHub runs it on every push and pull request.
+- `data-preview-text="..."` gives an element its preview wording.
+- `data-live-only` marks something previews hide and switch off.
+- Booking links name only a path: `<a class="btn" href="#session" data-api-path="/book/joe">`.
+
+`assets/site-version.js` applies these and is the only file that names the booking servers.
+
+`node tests/check-site-versions.mjs` opens the site in headless Chrome under each address and checks what a crawler receives, what a parent sees, where every booking link goes, and that only the live version sends forms. It uses a stand-in booking server, so nothing real is sent. GitHub runs it on every push and pull request.
 
 The booking pages and dashboard (api.thetutorlyfe.com) live in the separate repo `api.thetutorlyfe`.

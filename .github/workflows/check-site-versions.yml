@@ -1,4 +1,4 @@
-name: Check booking links
+name: Check site versions
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  booking-links:
+  site-versions:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -19,5 +19,5 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - name: Check where booking links go on the live and preview websites
-        run: node tests/check-api-links.mjs
+      - name: Check what crawlers and parents get on the live and preview addresses
+        run: node tests/check-site-versions.mjs

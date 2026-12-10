@@ -1,13 +1,14 @@
-  /* This branch is a read-only preview on every host. */
-  for (const id of ["tj-apply", "callForm"]) {
-    const form = document.getElementById(id);
-    form.inert = true;
-    form.addEventListener("submit", event => {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }, { capture: true });
+  /* On previews the forms stay switched off, so nothing can be sent. */
+  if (!onLiveSite()) {
+    for (const id of ["tj-apply", "callForm"]) {
+      const form = document.getElementById(id);
+      form.inert = true;
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }, { capture: true });
+    }
   }
-  window.onLiveSite = () => false;
 
 (() => {
 
