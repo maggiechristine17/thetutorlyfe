@@ -1,0 +1,44 @@
+name: Site checks
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  site-versions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Check what crawlers and parents get on the live and preview addresses
+        run: node tests/check-site-versions.mjs
+
+  cloudflare-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # Installed outside the site folder, so the dry run sees exactly the files Cloudflare gets.
+      - name: Install the Wrangler version locked in tests/package-lock.json
+        run: |
+          mkdir "$RUNNER_TEMP/wrangler"
+          cp tests/package.json tests/package-lock.json "$RUNNER_TEMP/wrangler/"
+          npm ci --prefix "$RUNNER_TEMP/wrangler" --ignore-scripts --no-audit --no-fund
+      - name: Build the site as Cloudflare does, without uploading anything
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: '"$RUNNER_TEMP/wrangler/node_modules/.bin/wrangler" deploy --dry-run --outdir "$RUNNER_TEMP/dry-run"'

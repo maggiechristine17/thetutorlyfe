@@ -1,0 +1,8 @@
+{
+  "name": "thetutorlyfe-site-checks",
+  "private": true,
+  "description": "Tools for the checks in this folder. Not part of the website.",
+  "devDependencies": {
+    "wrangler": "4.172.1"
+  }
+}

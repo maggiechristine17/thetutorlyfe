@@ -23,4 +23,6 @@ The same files serve the live site and the internal preview at `thetutorlyfe.jac
 
 `node tests/check-site-versions.mjs` opens the site in headless Chrome under each address and checks what a crawler receives, what a parent sees, where every booking link goes, and that only the live version sends forms. It uses a stand-in booking server, so nothing real is sent. GitHub runs it on every push and pull request.
 
+GitHub also builds the site the way Cloudflare does, without uploading anything (`wrangler deploy --dry-run`, using the Wrangler version locked in `tests/package-lock.json`). A failed "cloudflare-build" check on GitHub shows the error. It catches a broken `wrangler.jsonc`, a missing assets folder and files over Cloudflare's 25 MiB limit. It can't catch problems on Cloudflare's side, a compatibility date set in the future, or settings only the preview deploy uses.
+
 The booking pages and dashboard (api.thetutorlyfe.com) live in the separate repo `api.thetutorlyfe`.
