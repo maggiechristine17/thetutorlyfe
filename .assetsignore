@@ -8,3 +8,4 @@ README.md
 node_modules/
 legacy/
 main1.html
+tests/
