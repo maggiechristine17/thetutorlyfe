@@ -32,13 +32,16 @@ const ADDRESSES = [
   ["thetutorlyfe.com.example.net", "preview", "look-alike"],
   ["localhost", "preview", "local copy"],
 ];
-// Booking links a parent must be able to see on each version.
+// Booking links a parent must be able to see on each version. "Book a call" is the one booking button.
 const VISIBLE_PATHS = {
-  live: ["/office-hours", "/office-hours/one-time", "/call/maggie", "/app"],
-  preview: ["/office-hours", "/office-hours/one-time", "/call/maggie"],
+  live: ["/call/maggie", "/app"],
+  preview: ["/call/maggie"],
 };
-// One-on-one lesson booking is saved for later (legacy/one-on-one-booking.html).
-const HIDDEN_PATHS = /^\/book\//;
+// Links the website must not show: one-on-one lesson booking is saved for later
+// (legacy/one-on-one-booking.html), and Maggie shares the office hours signup
+// links herself after the intro call.
+const HIDDEN_PATHS = /^\/(book|office-hours)(\/|$)/;
+const NAV = ["Home", "Book a call", "About us"];
 // Preview-site wording that must never reach the live version or a crawler.
 // (The student-dashboard demo's own "Preview" feature tags are main's live wording.)
 const PREVIEW_WORDS = /this preview|Preview\. Availability|Preview (tutoring|office hours|weekly signup|individual weeks|an intro call|a free intro call|a tutoring session)|sample times|sample availability|\b(is|are) disabled\b/i;
@@ -62,6 +65,10 @@ frame.onload = async () => {
 
   for (const panel of d.querySelectorAll("[data-panel]")) panel.hidden = false;
   r.text = d.body.innerText;
+  r.nav = [...d.querySelectorAll("nav [data-tab]")].map((t) => t.textContent.trim());
+  r.brand = d.querySelector(".brand")?.dataset.go ?? null;
+  r.panels = [...d.querySelectorAll("[data-panel]")].map((p) => p.dataset.panel);
+  r.goTargets = [...new Set([...d.querySelectorAll("[data-go],nav [data-tab]")].map((b) => b.dataset.go || b.dataset.tab))];
   r.links = [...d.querySelectorAll("a[data-api-path]")].map((a) => ({ path: a.dataset.apiPath, href: a.href, text: a.textContent.trim(), shown: shown(a) }));
   r.urls = [];
   for (const el of d.querySelectorAll("[href],[src],[action]")) for (const a of ["href", "src", "action"]) if (el.hasAttribute(a)) r.urls.push(el[a] || el.getAttribute(a));
@@ -112,7 +119,12 @@ const rawPreview = rawText.match(PREVIEW_WORDS);
 if (rawPreview) fail(`index.html shows preview wording ("${rawPreview[0]}") to crawlers; put it in data-preview-text`);
 console.log(`Crawler without scripts, every address: live wording, no noindex tag, no booking-server URLs.${failures.length ? " FAILED" : ""}\n`);
 
-// 3. Each address in Chrome.
+// 3. Cloudflare answers an address that isn't a file with 404.html, which leads back home.
+const wrangler = readFileSync(join(ROOT, "wrangler.jsonc"), "utf8");
+if (!/"not_found_handling"\s*:\s*"404-page"/.test(wrangler)) fail('wrangler.jsonc must set assets.not_found_handling to "404-page"');
+if (!existsSync(join(ROOT, "404.html")) || !/href="\/"/.test(readFileSync(join(ROOT, "404.html"), "utf8"))) fail("404.html must exist and link to the home page");
+
+// 4. Each address in Chrome.
 const chrome = findChrome();
 const work = mkdtempSync(join(tmpdir(), "tutorlyfe-site-"));
 const requests = [];
@@ -139,7 +151,10 @@ try {
 
     for (const link of r.links) if (link.href !== api + link.path) where(`"${link.text}" goes to ${link.href}, expected ${api}${link.path}`);
     for (const path of VISIBLE_PATHS[version]) if (!r.links.some((link) => link.path === path && link.shown)) where(`no visible ${path} link`);
-    for (const link of r.links) if (HIDDEN_PATHS.test(link.path)) where(`"${link.text}" links to one-on-one booking (${link.path}), which is saved for later`);
+    for (const link of r.links) if (HIDDEN_PATHS.test(link.path)) where(`"${link.text}" links to ${link.path}, which the website doesn't offer`);
+    if (r.nav.join(" · ") !== NAV.join(" · ")) where(`top menu is "${r.nav.join(" · ")}", expected "${NAV.join(" · ")}"`);
+    if (r.brand !== "book") where("the logo does not lead to the home page");
+    for (const target of r.goTargets) if (!r.panels.includes(target)) where(`a button opens "${target}", which is not a page`);
     if (!live && r.links.some((link) => link.path === "/app" && link.shown)) where("sign-in link is visible");
     const other = live ? new URL(PREVIEW_API).host : new URL(LIVE_API).host;
     for (const url of r.urls) if (url.includes(other)) where(`page links to ${url}`);

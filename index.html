@@ -14,12 +14,11 @@
 </head>
 <body>
 <div class="topbar"><div class="topbar-in">
-  <div class="brand"><img src="img/logo.jpg" alt="The Tutor Lyfe logo"><span class="bn">The Tutor <span>Lyfe</span></span></div>
+  <a class="brand" href="#book" data-go="book" aria-label="The Tutor Lyfe home page"><img src="img/logo.jpg" alt=""><span class="bn">The Tutor <span>Lyfe</span></span></a>
   <nav role="tablist">
     <button role="tab" data-tab="book" aria-selected="true">Home</button>
-    <button role="tab" data-tab="hours" aria-selected="false" class="navgold">Office hours</button>
-    <button role="tab" data-tab="call" aria-selected="false" class="navgreen" data-preview-text="Intro calls">Book a call</button>
-    <button role="tab" data-tab="join" aria-selected="false">Tutor with us</button>
+    <button role="tab" data-tab="call" aria-selected="false" class="navgreen">Book a call</button>
+    <button role="tab" data-tab="about" aria-selected="false">About us</button>
     <a class="signin" href="#book" data-api-path="/app" data-live-only>Student sign in</a>
   </nav>
 </div></div>
@@ -34,8 +33,7 @@
         <p class="script">Daily personalized support.</p>
         <p class="lead">Tutoring for high school students in Algebra 1, Geometry, Algebra 2 and SAT Math. We start with a diagnostic, teach what their class is covering each week, and track their practice between sessions.</p>
         <div class="ctas">
-          <button class="btn" data-go="hours" data-preview-text="Preview office hours">Join office hours</button>
-          <button class="btn ghost" data-go="call" data-preview-text="Preview an intro call">Book a call with Maggie first</button>
+          <button class="btn" data-go="call">Book a call</button>
         </div>
       </div>
       <div class="photo">
@@ -48,13 +46,15 @@
     <div class="center">
       <span class="eyebrow">What we teach</span>
       <h2>Our courses</h2>
+      <p class="muted">Each course meets online in a small group twice a week. Times are Eastern.</p>
     </div>
     <div class="steps" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
-      <div class="step"><div class="tile">🧮</div><h3>Algebra 1</h3><p class="muted">Equations, linear functions, systems, exponents, exponential functions and quadratics, taught in step with their class and built for the end-of-course test.</p></div>
-      <div class="step"><div class="tile">📐</div><h3>Geometry</h3><p class="muted">Transformations, congruence and similarity, right triangles and trigonometry, circles, and area and volume, with clear steps for proofs.</p></div>
-      <div class="step"><div class="tile">📘</div><h3>Algebra 2</h3><p class="muted">Statistics, exponentials and logarithms, radicals, polynomials, matrices, trigonometry and rational functions, in the order schools teach them.</p></div>
-      <div class="step"><div class="tile">🎯</div><h3>SAT Math</h3><p class="muted">An 8-week course that ends on a real SAT test date, with Bluebook practice tests along the way. Next course: Jan 11 – Mar 6, 2027.</p></div>
+      <div class="step"><div class="tile">🧮</div><h3>Algebra 1</h3><p class="when">Tuesday 5–6 p.m.<br>Saturday 9–10 a.m.</p><p class="muted">Equations, linear functions, systems, exponents, exponential functions and quadratics, taught in step with their class and built for the end-of-course test.</p></div>
+      <div class="step"><div class="tile">📐</div><h3>Geometry</h3><p class="when">Wednesday 5–6 p.m.<br>Sunday 5–6 p.m.</p><p class="muted">Transformations, congruence and similarity, right triangles and trigonometry, circles, and area and volume, with clear steps for proofs.</p></div>
+      <div class="step"><div class="tile">📘</div><h3>Algebra 2</h3><p class="when">Tuesday 6–7 p.m.<br>Saturday 10–11 a.m.</p><p class="muted">Statistics, exponentials and logarithms, radicals, polynomials, matrices, trigonometry and rational functions, in the order schools teach them.</p></div>
+      <div class="step"><div class="tile">🎯</div><h3>SAT Math</h3><p class="when">Wednesday 6–7 p.m.<br>Sunday 6–7 p.m.</p><p class="muted">An 8-week course that ends on a real SAT test date, with Bluebook practice tests along the way. Next course: Jan 11 – Mar 6, 2027.</p></div>
     </div>
+    <p class="center price"><b>$100 a week</b> for the first course and <b>$50 a week</b> for each additional course.</p>
 
     <div class="center">
       <span class="eyebrow">How it works</span>
@@ -76,66 +76,33 @@
         <img src="img/maggie.jpg" alt="Maggie" style="width:72px;height:72px;object-fit:cover;object-position:top;border-radius:16px;margin-bottom:10px">
         <h3>Maggie</h3>
         <p class="muted">Licensed special education &amp; math teacher with a Master's in Education — direct instruction, diagnostics, and reading support.</p>
-        <p style="margin-top:10px"><button class="btn ghost" data-go="tutors">Meet Maggie →</button></p>
+        <p style="margin-top:10px"><button class="btn ghost" data-go="about">Meet Maggie →</button></p>
       </div>
       <div class="step">
         <img src="img/joe.jpg" alt="Joe" style="width:72px;height:72px;object-fit:cover;object-position:top;border-radius:16px;margin-bottom:10px">
         <h3>Joe</h3>
         <p class="muted">Mechanical engineer with a perfect SAT Math score and 10,000+ hours teaching math, science, SAT/ACT prep, and Spanish.</p>
-        <p style="margin-top:10px"><button class="btn ghost" data-go="tutors">Meet Joe →</button></p>
+        <p style="margin-top:10px"><button class="btn ghost" data-go="about">Meet Joe →</button></p>
       </div>
     </div>
 
     <div class="center" style="margin-top:8px">
       <span class="eyebrow">See it for yourself</span>
       <h2>Get to know us</h2>
-      <p style="margin-top:14px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn" data-go="tutors">Meet the tutors</button><button class="btn gold" data-go="try">▶ Try it: the student dashboard</button></p>
+      <p style="margin-top:14px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn" data-go="about">Meet the tutors</button><button class="btn gold" data-go="try">▶ Try it: the student dashboard</button></p>
     </div>
 
     <div class="banner">
       <h2>Ready to give your student a head start?</h2>
-      <p>Join small-group office hours this week, or start with a free call.</p>
-      <p style="margin-top:18px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn gold" data-go="hours" data-preview-text="Preview office hours">Join office hours</button><button class="btn" style="background:#fff;color:var(--ink)" data-go="call" data-preview-text="Preview an intro call">Book a call first</button></p>
-    </div>
-
-    <div class="tutorband">
-      <div><span class="eyebrow">Are you a tutor?</span><h3>We're growing our team of online tutors.</h3><p class="muted" style="margin:4px 0 0">Teach from anywhere with flexible hours and a supportive team.</p></div>
-      <button class="btn" data-go="join">Tutor with us →</button>
+      <p>Start with a free 15-minute call with Maggie.</p>
+      <p style="margin-top:18px"><button class="btn gold" data-go="call">Book a call</button></p>
     </div>
   </section>
 
 
-  <!-- OFFICE HOURS -->
-  <section data-panel="hours" hidden>
-    <div class="center"><span class="eyebrow">Small-group office hours</span><h2>Live help twice a week in each course</h2><p class="muted">Choose the subjects your student needs. Each subject meets online in a small group twice a week. Times are Eastern.</p></div>
-    <div class="card" style="max-width:760px;margin:22px auto 0">
-      <div style="overflow-x:auto"><table class="cmp hours">
-        <thead><tr><th>Subject</th><th>Office hours</th></tr></thead>
-        <tbody>
-          <tr><td>Algebra 1</td><td>Tuesday 5–6 p.m. and Saturday 9–10 a.m.</td></tr>
-          <tr><td>Algebra 2</td><td>Tuesday 6–7 p.m. and Saturday 10–11 a.m.</td></tr>
-          <tr><td>Geometry</td><td>Wednesday 5–6 p.m. and Sunday 5–6 p.m.</td></tr>
-          <tr><td>SAT Prep</td><td>Wednesday 6–7 p.m. and Sunday 6–7 p.m.</td></tr>
-        </tbody>
-      </table></div>
-      <p style="margin:16px 0 0"><b>$100 a week</b> for the first subject and <b>$50 a week</b> for each additional subject. The price is the same weekly or one week at a time.</p>
-      <p style="margin:16px 0 0;display:flex;gap:12px;flex-wrap:wrap;align-items:center"><a class="btn" href="#hours" data-api-path="/office-hours" data-preview-text="Preview weekly signup →">Subscribe weekly →</a><a class="btn ghost" href="#hours" data-api-path="/office-hours/one-time" data-preview-text="Preview individual weeks →">Buy individual weeks</a></p>
-      <p class="muted" style="margin:14px 0 0;font-size:14px">The weekly plan renews every 7 days until you cancel. Signing up Monday through Friday starts the current week; from Saturday, it starts the next Monday. You can buy individual weeks up to four weeks ahead. Enter promo codes on the payment page.</p>
-    </div>
-    <div class="card" style="max-width:760px;margin:16px auto 0">
-      <h3 style="margin:0 0 8px">How it works</h3>
-      <ol style="margin:0;padding-left:20px;line-height:1.8">
-        <li>Choose subjects, then check the total, the start week and whether it renews.</li>
-        <li>Pay securely through Stripe.</li>
-        <li>Sign in to your dashboard with the same email to see the sessions you can join and their links.</li>
-      </ol>
-    </div>
-    <p class="center muted" style="margin-top:18px">Not sure yet? <a href="#call" data-go="call" data-preview-text="Preview a free intro call with Maggie">Book a free intro call with Maggie</a>.</p>
-  </section>
-
-  <!-- MEET THE TUTORS -->
-  <section data-panel="tutors" hidden>
-    <div class="center"><span class="eyebrow">Our team</span><h2>Meet the tutors</h2><p class="muted">Real, credentialed educators. You'll always know who is teaching your student.</p></div>
+  <!-- ABOUT US -->
+  <section data-panel="about" hidden>
+    <div class="center"><span class="eyebrow">About us</span><h2>Meet the tutors</h2><p class="muted">Real, credentialed educators. You'll always know who is teaching your student.</p></div>
     <div class="card"><div class="profile">
       <img src="img/maggie.jpg" alt="Maggie">
       <div>
@@ -171,6 +138,7 @@
         <p class="script" style="font-size:26px;margin-top:10px">"Sometimes a five minute chat can prevent an hour of unproductive struggle."</p>
       </div>
     </div></div>
+    <p class="center muted" style="margin-top:18px">Want to teach with us? <a href="#join" data-go="join">Tutor with us</a></p>
   </section>
 
   <!-- TRY IT -->
@@ -181,7 +149,7 @@
       <div id="simApp"></div>
     </div>
     <div class="banner"><h2>Like what you see?</h2><p>Every student gets their own dashboard, plus a real tutor behind it.</p>
-      <p style="margin-top:18px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn gold" data-go="hours" data-preview-text="Preview office hours">Join office hours</button><button class="btn" style="background:#fff;color:var(--ink)" data-go="call" data-preview-text="Preview an intro call">Book a call first</button></p></div>
+      <p style="margin-top:18px"><button class="btn gold" data-go="call">Book a call</button></p></div>
   </section>
 
   <!-- BOOK A CALL -->
@@ -190,9 +158,9 @@
       <img src="img/maggie.jpg" alt="Maggie, founder of The Tutor Lyfe" style="width:200px;height:250px;object-fit:cover;border-radius:18px;border:6px solid #fff;box-shadow:0 10px 30px rgba(60,60,40,.12);flex:0 0 auto">
       <div style="flex:1 1 320px">
         <span class="eyebrow" data-live-only>Not sure yet?</span>
-        <h2 data-preview-text="Free intro call with Maggie">Book a free intro call with Maggie</h2>
-        <p class="muted" data-preview-text="Sample availability for a 15-minute call about your student. Booking is disabled in this preview.">A free 15-minute video call to talk about your student and how tutoring could help. No pressure. Pick a time (as soon as 2 hours from now) that works for you and you'll get a confirmation email with the video link and a calendar invite.</p>
-        <p style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap;align-items:center"><a class="btn" href="#call" data-api-path="/call/maggie" data-preview-text="See sample times →">See open times and book →</a><span class="muted"><span data-live-only>Ready now? </span><a href="#hours" data-go="hours" data-preview-text="Preview office hours">Join office hours instead</a></span></p>
+        <h2>Book a free intro call with Maggie</h2>
+        <p class="muted">A free 15-minute video call to talk about your student and how tutoring could help. No pressure. Pick a time (as soon as 2 hours from now) that works for you and you'll get a confirmation email with the video link and a calendar invite.</p>
+        <p style="margin-top:18px"><a class="btn" href="#call" data-api-path="/call/maggie">Book a call →</a></p>
       </div>
     </div>
     <form class="card" id="callForm" novalidate hidden>
@@ -212,7 +180,7 @@
       <label class="f" for="cTimes">Good days and times to call</label><input type="text" id="cTimes" placeholder="e.g. weekdays after 4pm">
       <label class="f" for="cNotes">Anything else I should know?</label><textarea id="cNotes"></textarea>
       <div class="err" id="callErr" hidden></div>
-      <p style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn" type="submit" id="callBtn">Request my free intro call</button><span class="muted"><span data-live-only>Ready now? </span><a href="#hours" data-go="hours" data-preview-text="Preview office hours">Join office hours instead</a></span></p>
+      <p style="margin-top:18px"><button class="btn" type="submit" id="callBtn">Request my free intro call</button></p>
     </form>
     <div class="card" id="callDone" hidden>
       <div class="ok"><h2 id="callDoneH">Thank you! I'll be in touch soon.</h2><p id="callDoneP">I'll reach out by email to set up your free intro call.</p></div>
@@ -220,7 +188,7 @@
     </div>
   </section>
 
-  <!-- TUTOR WITH US (recruiting, merged from the former separate page) -->
+  <!-- TUTOR WITH US (recruiting; linked from About us and the footer) -->
   <section data-panel="join" hidden><div id="tj">
 
   <div class="hero" id="tj-top">
@@ -329,7 +297,7 @@
   <script src="assets/tutor-application.js"></script>
   </section>
 
-<footer>The Tutor Lyfe · Lawrenceville, GA · Teaching students everywhere online · Made with 💚 for curious learners</footer>
+<footer>The Tutor Lyfe · Lawrenceville, GA · Teaching students everywhere online · Made with 💚 for curious learners<br><a href="#join" data-go="join">Tutor with us</a></footer>
 
 <script src="assets/navigation.js"></script>
 <script src="assets/intro-call-form.js"></script>

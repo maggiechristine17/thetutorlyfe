@@ -2,7 +2,7 @@
 
 The main website for The Tutor Lyfe: `index.html` plus the `assets` and `img` folders.
 
-Cloudflare (Worker `square-feather-ec59`) deploys this site automatically whenever `main` changes. Settings are in `wrangler.jsonc`; files listed in `.assetsignore` are not published.
+Cloudflare (Worker `square-feather-ec59`) deploys this site automatically whenever `main` changes. Settings are in `wrangler.jsonc`; files listed in `.assetsignore` are not published. An address that isn't a file gets `404.html` (status 404), which links back to the home page and goes there after five seconds.
 
 ## Live and preview versions
 
@@ -11,13 +11,13 @@ The same files serve the live site and the internal preview at `thetutorlyfe.jac
 | Website address | Version |
 | --- | --- |
 | `thetutorlyfe.com`, `www.thetutorlyfe.com` | Live: main's wording, booking through `api.thetutorlyfe.com`, working forms and sign-in, listed in search |
-| Anything else: the internal preview, Cloudflare preview links, a local copy | Preview: preview labels, sample times from `api.thetutorlyfe.jacobdanderson.net`, forms switched off, hidden from search |
+| Anything else: the internal preview, Cloudflare preview links, a local copy | Preview: a preview notice, booking through `api.thetutorlyfe.jacobdanderson.net`, forms switched off, hidden from search |
 
 `index.html` holds the live wording, so search engines read the live page. In the page:
 
 - `data-preview-text="..."` gives an element its preview wording.
 - `data-live-only` marks something previews hide and switch off.
-- Booking links name only a path: `<a class="btn" href="#hours" data-api-path="/office-hours">`.
+- Booking links name only a path: `<a class="btn" href="#call" data-api-path="/call/maggie">`.
 
 `assets/site-version.js` applies these and is the only file that names the booking servers.
 
@@ -27,11 +27,17 @@ GitHub also builds the site the way Cloudflare does, without uploading anything 
 
 The booking pages and dashboard (api.thetutorlyfe.com) live in the separate repo `api.thetutorlyfe`.
 
-## Office hours
+## Pages and booking
 
-The Office hours tab lists the small-group schedule and prices and links to the
-two signups on the booking server: `/office-hours` (weekly subscription, the
-main option) and `/office-hours/one-time` (individual weeks). The free intro
-call stays on the Book a call tab. One-on-one lesson booking with Joe is saved
-for later in `legacy/one-on-one-booking.html`, which is not published; the site
-check fails if a `/book/...` link comes back by accident.
+The top menu is Home, Book a call and About us, and the logo goes home. "Book a
+call" (the free intro call with Maggie) is the website's one booking button.
+The home page's course cards show each course's office hours and the weekly
+price. Maggie sends the office hours signup links herself after the call:
+`/office-hours` (weekly subscription) and, if a family asks,
+`/office-hours/one-time`. About us introduces the tutors and links to the tutor
+application, which the footer also links to.
+
+One-on-one lesson booking with Joe is saved for later in
+`legacy/one-on-one-booking.html`, which is not published. The site check fails
+if a `/book/...` or `/office-hours...` link comes back on the website by
+accident.

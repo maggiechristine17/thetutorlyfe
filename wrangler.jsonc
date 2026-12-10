@@ -3,7 +3,8 @@
   // The site is plain files: index.html plus the assets and img folders. No build step.
   "name": "square-feather-ec59",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "." },
+  // An address that isn't a file gets 404.html (status 404), which sends visitors to the home page.
+  "assets": { "directory": ".", "not_found_handling": "404-page" },
   // Required by `npx wrangler preview`, the deploy command for non-production branches. Empty = no extra bindings.
   "previews": {}
 }
