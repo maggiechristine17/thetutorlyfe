@@ -2,7 +2,7 @@
 
 The main website for The Tutor Lyfe: `index.html` plus the `assets` and `img` folders.
 
-Cloudflare (Worker `square-feather-ec59`) deploys this site automatically whenever `main` changes. Settings are in `wrangler.jsonc`; files listed in `.assetsignore` are not published. An address that isn't a file gets `404.html` (status 404), which links back to the home page and goes there after five seconds.
+Cloudflare (Worker `square-feather-ec59`) deploys this site automatically whenever `main` changes. Settings are in `wrangler.jsonc`; files listed in `.assetsignore` are not published. An address that isn't a file gets `404.html` (status 404), which links back to the home page.
 
 ## Live and preview versions
 
@@ -29,15 +29,12 @@ The booking pages and dashboard (api.thetutorlyfe.com) live in the separate repo
 
 ## Pages and booking
 
-The top menu is Home, Book a call and About us, and the logo goes home. "Book a
-call" (the free intro call with Maggie) is the website's one booking button.
-The home page's course cards show each course's office hours and the weekly
-price. Maggie sends the office hours signup links herself after the call:
-`/office-hours` (weekly subscription) and, if a family asks,
-`/office-hours/one-time`. About us introduces the tutors and links to the tutor
-application, which the footer also links to.
+Home and About us link straight to Maggie’s calendar. The shared sign-in
+serves parents, students and staff. The application is linked from About
+us and the footer. Paid registration stays with staff during the call.
+SAT enrollment is on hold until course dates and billing are approved.
+Use the API’s /policies page for the terms families see before payment.
 
-One-on-one lesson booking with Joe is saved for later in
-`legacy/one-on-one-booking.html`, which is not published. The site check fails
-if a `/book/...` or `/office-hours...` link comes back on the website by
-accident.
+The older dashboard demo and private lesson page are archived under
+legacy/, excluded from static publishing. Old #call links lead to the
+calendar and #try returns home. Keep the paired API dev release in sync.

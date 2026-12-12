@@ -288,3 +288,52 @@
 /* Live or preview version, chosen by assets/site-version.js before the page appears */
 html[data-site="preview"] [data-live-only]{display:none!important}
 html[data-site="preview"]:not([data-ready]) [data-preview-text]{visibility:hidden}
+
+/* Public enrollment and tutor applications */
+:focus-visible{outline:3px solid #855214;outline-offset:4px}
+nav a[aria-current]{background:var(--mint);color:var(--green-d)}
+nav a.call-link{background:var(--green);color:white;font-weight:600}
+nav a.call-link:hover{background:var(--green-d)}
+footer a,.center>a{color:var(--green-d);font-weight:700}
+.page-title,#tj .hiring h1{font-size:clamp(32px,4.1vw,44px);text-align:center;margin:0 0 22px}
+.hero{grid-template-columns:1.28fr 1fr;padding:38px}
+.hero h1{font-size:clamp(34px,4.1vw,52px);line-height:1.09;margin:0 0 16px}
+.hero .photo{margin:0;max-width:330px}
+.hero .lead{font-size:19px;max-width:420px}
+.calltext{margin:20px 0 12px}
+.rate{font-size:17px;margin:20px 0 0;padding-left:14px;border-left:4px solid var(--gold);line-height:1.45}
+.photo figcaption{position:absolute;bottom:-4px;left:-10px;background:white;padding:10px 20px;border-radius:14px;box-shadow:0 6px 18px #43391012;line-height:1.4}
+.photo figcaption strong{color:var(--green-d);font:700 18px Poppins,sans-serif}
+.schedule{grid-template-columns:repeat(3,minmax(0,1fr))}
+.schedule .when{font-size:16px;margin:10px 0}
+.schedule h3{font-size:22px}
+#tj .hiring{max-width:690px;margin:0 auto 24px;text-align:center}
+#tj .hiring p{margin:12px 0}
+#tj .grid .c{padding:0;cursor:pointer}
+#tj .grid .c:focus-visible{outline-offset:-3px}
+#tj input,#tj textarea,#tj .chips,#tj .gridwrap{scroll-margin-top:110px}
+#tj [aria-invalid=true]{outline:2px solid var(--warn)}
+@media(max-width:760px){
+  .topbar-in{gap:8px;justify-content:center;padding:10px 12px}
+  .brand{margin-right:0;font-size:17px}
+  .brand img{width:35px;height:35px}
+  nav{gap:2px;justify-content:center;flex-wrap:wrap}
+  nav a,nav a.signin{font-size:14px;padding:8px 9px;margin:0}
+  .hero{grid-template-columns:1fr;padding:22px;gap:20px}
+  .hero .photo{max-width:240px}
+  .hero .lead{font-size:17px}
+  .hero .rate{font-size:16px}
+  .hero figcaption{font-size:13px;padding:8px 14px}
+  .hero .calltext{margin:16px 0 10px}
+  main{padding:18px 15px}
+  .hero h1{font-size:35px}
+  .hero .btn{width:100%;text-align:center}
+  .schedule{grid-template-columns:1fr}
+  #tj .card{padding:18px}
+}
+
+/* Headings receive focus on route changes. Controls retain their focus ring. */
+h1[tabindex="-1"]:focus{outline:none}
+#tj .hiring{max-width:650px}
+#tj .grid button{min-height:30px}
+@media(max-width:380px){nav a,nav a.signin{font-size:13px;padding:9px 6px}}

@@ -1,19 +1,24 @@
 (() => {
-  /* ---------- tabs ---------- */
-  const PANELS = ["book","about","try","call","join"];
-  const tabs = [...document.querySelectorAll('nav [data-tab]')];
-  function show(name){
-    // Older links: one-on-one booking and the office hours page became the home page; Meet the tutors became About us.
-    if(name === "session" || name === "hours") name = "book";
-    if(name === "tutors") name = "about";
-    if(!PANELS.includes(name)) name = "book";
-    if(name !== "try" && window.simStop) window.simStop();
+  function show() {
+    let name = location.hash.slice(1);
+    if (name === "call") {
+      location.replace(document.querySelector("nav [data-api-path]").href);
+      return;
+    }
+    if (name === "tutors") name = "about";
+    if (!["about", "join"].includes(name)) name = "book";
+    for (const link of document.querySelectorAll("nav [data-tab]")) {
+      if (link.dataset.tab === name) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    for (const page of document.querySelectorAll("[data-panel]")) {
+      page.hidden = page.dataset.panel !== name;
+    }
+    const heading = document.querySelector("[data-panel]:not([hidden]) h1");
+    heading.tabIndex = -1;
+    if (location.hash) heading.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-    tabs.forEach(t => t.setAttribute("aria-selected", t.dataset.tab === name));
-    document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== name);
   }
-  tabs.forEach(t => t.addEventListener("click", () => { location.hash = t.dataset.tab; show(t.dataset.tab); }));
-  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener("click", e => { e.preventDefault(); location.hash = b.dataset.go; show(b.dataset.go); }));
-  window.addEventListener("hashchange", () => show(location.hash.slice(1)));
-  show(location.hash.slice(1));
+  window.addEventListener("hashchange", show);
+  document.addEventListener("DOMContentLoaded", show);
 })();

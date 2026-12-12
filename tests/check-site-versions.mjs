@@ -65,7 +65,9 @@ frame.onload = async () => {
 
   for (const panel of d.querySelectorAll("[data-panel]")) panel.hidden = false;
   r.text = d.body.innerText;
-  r.nav = [...d.querySelectorAll("nav [data-tab]")].map((t) => t.textContent.trim());
+  r.nav = [...d.querySelectorAll("nav a:not(.signin)")].map((t) => t.textContent.trim());
+  r.directCall = [...d.querySelectorAll('nav .call-link,.hero .btn[data-api-path]')].map(a=>a.dataset.apiPath);
+  r.signin = d.querySelector('nav .signin')?.textContent.trim();
   r.brand = d.querySelector(".brand")?.dataset.go ?? null;
   r.panels = [...d.querySelectorAll("[data-panel]")].map((p) => p.dataset.panel);
   r.goTargets = [...new Set([...d.querySelectorAll("[data-go],nav [data-tab]")].map((b) => b.dataset.go || b.dataset.tab))];
@@ -85,6 +87,10 @@ frame.onload = async () => {
   const box = cell.getBoundingClientRect();
   const at = { bubbles: true, pointerId: 1, clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 };
   $("tj-grid").dispatchEvent(new w.PointerEvent("pointerdown", at)); w.dispatchEvent(new w.PointerEvent("pointerup", at));
+  const pressed = cell.getAttribute("aria-pressed") === "true";
+  cell.click();
+  r.keyboard = pressed && cell.tagName === "BUTTON" && cell.getAttribute("aria-pressed") === "false" && !!cell.getAttribute("aria-label");
+  cell.click();
   r.tutorFormReady = $("tj-slotCount").textContent === "1 hour selected";
   $("tj-apply").requestSubmit();
   $("cName").value = "Test Parent"; $("cEmail").value = "parent@example.invalid";
@@ -153,6 +159,9 @@ try {
     for (const path of VISIBLE_PATHS[version]) if (!r.links.some((link) => link.path === path && link.shown)) where(`no visible ${path} link`);
     for (const link of r.links) if (HIDDEN_PATHS.test(link.path)) where(`"${link.text}" links to ${link.path}, which the website doesn't offer`);
     if (r.nav.join(" · ") !== NAV.join(" · ")) where(`top menu is "${r.nav.join(" · ")}", expected "${NAV.join(" · ")}"`);
+    if (r.signin !== "Sign in" || r.directCall.join() !== "/call/maggie,/call/maggie") where("shared sign-in or direct calendar link missing");
+    if (r.panels.includes("try") || r.panels.includes("call") || /Daily personalized support|Start practice|SAT Prep|Try the student dashboard/i.test(r.text)) where("retired offer is public");
+    if (!r.keyboard) where("availability control is not keyboard operable");
     if (r.brand !== "book") where("the logo does not lead to the home page");
     for (const target of r.goTargets) if (!r.panels.includes(target)) where(`a button opens "${target}", which is not a page`);
     if (!live && r.links.some((link) => link.path === "/app" && link.shown)) where("sign-in link is visible");
