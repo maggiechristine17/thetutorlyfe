@@ -1,19 +1,20 @@
-  /* This branch is a read-only preview on every host. */
-  for (const id of ["tj-apply", "callForm"]) {
-    const form = document.getElementById(id);
-    form.inert = true;
-    form.addEventListener("submit", event => {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }, { capture: true });
+  /* On previews the forms stay switched off, so nothing can be sent. */
+  if (!onLiveSite()) {
+    for (const id of ["tj-apply", "callForm"]) {
+      const form = document.getElementById(id);
+      form.inert = true;
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }, { capture: true });
+    }
   }
-  window.onLiveSite = () => false;
 
 (() => {
 
 (() => {
   const $ = id => document.getElementById(id);
-  document.querySelectorAll('#tj [data-scroll]').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.scroll).scrollIntoView({behavior:'smooth'})));
+  document.querySelector('#tj [data-scroll]').addEventListener('click', () => $('tj-name').focus());
   function chips(box, list, single){
     list.forEach(t => { const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=t; b.setAttribute('aria-pressed','false');
       b.addEventListener('click',()=>{ const on=b.getAttribute('aria-pressed')!=='true'; if(single) box.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false')); b.setAttribute('aria-pressed',on); });
@@ -31,9 +32,17 @@
   grid.appendChild(document.createElement('div'));
   DAYS.forEach(d=>{const h=document.createElement('div');h.className='hd';h.textContent=d;grid.appendChild(h);});
   for(let r=0;r<HOURS;r++){const t=document.createElement('div');t.className='tm';t.textContent=fh(START+r);grid.appendChild(t);
-    for(let d=0;d<7;d++){const c=document.createElement('div');c.className='c';c.dataset.d=d;c.dataset.r=r;grid.appendChild(c);cells.push(c);}}
+    for(let d=0;d<7;d++){const c=document.createElement('button');c.type='button';c.className='c';
+      c.setAttribute('aria-label',FULL[d]+' '+fh(START+r)+' to '+fh(START+r+1)+' Eastern');
+      c.setAttribute('aria-pressed','false');c.dataset.d=d;c.dataset.r=r;grid.appendChild(c);cells.push(c);}}
   let painting=false,val=true;
-  const set=(c,v)=>{const d=+c.dataset.d,r=+c.dataset.r;if(avail[d][r]===v)return;avail[d][r]=v;c.classList.toggle('on',v);};
+  const set=(c,v)=>{const d=+c.dataset.d,r=+c.dataset.r;if(avail[d][r]===v)return;avail[d][r]=v;c.classList.toggle('on',v);c.setAttribute('aria-pressed',String(v));};
+  grid.addEventListener('click',e=>{
+    if(e.detail===0 && e.target.matches('.c')){
+      const c=e.target;
+      set(c,!avail[+c.dataset.d][+c.dataset.r]);upd();
+    }
+  });
   const at=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.classList&&el.classList.contains('c')&&grid.contains(el)?el:null;};
   grid.addEventListener('pointerdown',e=>{const c=at(e.clientX,e.clientY);if(!c)return;e.preventDefault();painting=true;val=!avail[+c.dataset.d][+c.dataset.r];set(c,val);try{grid.setPointerCapture(e.pointerId);}catch(_){}});
   grid.addEventListener('pointermove',e=>{if(!painting)return;const c=at(e.clientX,e.clientY);if(c)set(c,val);});
@@ -55,15 +64,22 @@
     let err=null;
     if(!x.name) err="Please add your name."; else if(!/^\S+@\S+\.\S+$/.test(x.email)) err="Please add a valid email.";
     else if(!x.subjects) err="Please choose at least one subject."; else if(!x.availability) err="Please mark at least one time you're available.";
-    $('tj-formErr').hidden=!err; $('tj-formErr').textContent=err||""; if(err) return;
+    $('tj-formErr').hidden=!err; $('tj-formErr').textContent=err||""; for (const field of form.querySelectorAll('[aria-invalid]')) {
+      field.removeAttribute('aria-invalid');field.removeAttribute('aria-describedby');
+    }
+    if(err){
+      const target=!x.name?$('tj-name'):!/^\S+@\S+\.\S+$/.test(x.email)?$('tj-email'):!x.subjects?$('tj-subjChips').querySelector('button'):cells[0];
+      target.setAttribute('aria-invalid','true');target.setAttribute('aria-describedby','tj-formErr');
+      target.focus();return;
+    }
     const btn=$('tj-submitBtn'); btn.disabled=true; btn.textContent="Submitting…";
-    let ok=false; const h=location.hostname;
+    let ok=false;
     if(onLiveSite()){
       try{ const r=await fetch(FORMS_API,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({"form-name":"tutor-application",...x}).toString()}); ok=r.ok; }catch(_){}
     }
     btn.disabled=false; btn.textContent="Submit application";
-    form.hidden=true; $('tj-doneCard').hidden=false; $('tj-copyFallback').hidden=ok;
-    if(!ok){ $('tj-doneMsg').textContent="Almost there, one more step below."; $('tj-copyText').value=Object.entries(x).filter(([k,v])=>v).map(([k,v])=>k+": "+v).join("\n"); }
+    form.hidden=true;document.querySelector('.hiring').hidden=true; $('tj-doneCard').hidden=false;$('tj-doneCard').focus(); $('tj-copyFallback').hidden=ok;
+    if(!ok){ $('tj-doneMsg').textContent="Your application could not be sent"; $('tj-copyText').value=Object.entries(x).filter(([k,v])=>v).map(([k,v])=>k+": "+v).join("\n"); }
     $('tj-doneCard').scrollIntoView({behavior:'smooth'});
   });
   $('tj-copyBtn').addEventListener('click', async()=>{try{await navigator.clipboard.writeText($('tj-copyText').value);$('tj-copyBtn').textContent="Copied ✓";}catch(_){$('tj-copyText').select();}});
