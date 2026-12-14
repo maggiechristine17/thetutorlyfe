@@ -8,12 +8,13 @@
 // for the two booking servers that records every form submission, so nothing
 // is sent to a real server. Set CHROME_BIN if Chrome is not in a standard place.
 
-import { execFile, execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { createServer } from "node:https";
-import { tmpdir } from "node:os";
-import { extname, join, normalize, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import {execFile, execFileSync} from "node:child_process";
+import {existsSync, mkdtempSync, readFileSync, rmSync} from "node:fs";
+import {createServer} from "node:https";
+import {tmpdir} from "node:os";
+import {extname, join, normalize, resolve, sep} from "node:path";
+import {fileURLToPath} from "node:url";
+
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const LIVE_API = "https://api.thetutorlyfe.com";
@@ -23,14 +24,14 @@ const SWITCH = "assets/site-version.js";
 
 // The requirement: only the two live addresses get the live version.
 const ADDRESSES = [
-  ["thetutorlyfe.com", "live", "live"],
-  ["www.thetutorlyfe.com", "live", "live"],
-  ["thetutorlyfe.jacobdanderson.net", "preview", "internal preview"],
-  ["square-feather-ec59.tutorlyfe.workers.dev", "preview", "Cloudflare preview"],
-  ["dev.thetutorlyfe.pages.dev", "preview", "Pages preview"],
-  ["staging.thetutorlyfe.com", "preview", "other subdomain"],
-  ["thetutorlyfe.com.example.net", "preview", "look-alike"],
-  ["localhost", "preview", "local copy"],
+	["thetutorlyfe.com", "live", "live"],
+	["www.thetutorlyfe.com", "live", "live"],
+	["thetutorlyfe.jacobdanderson.net", "preview", "internal preview"],
+	["square-feather-ec59.tutorlyfe.workers.dev", "preview", "Cloudflare preview"],
+	["dev.thetutorlyfe.pages.dev", "preview", "Pages preview"],
+	["staging.thetutorlyfe.com", "preview", "other subdomain"],
+	["thetutorlyfe.com.example.net", "preview", "look-alike"],
+	["localhost", "preview", "local copy"],
 ];
 // Booking links a parent must be able to see on each version. "Book a call" is the one booking button.
 const VISIBLE_PATHS = ["/call/maggie", "/app"];
@@ -106,13 +107,13 @@ const failures = [];
 const fail = (message) => failures.push(message);
 
 // 1. Source: no page or script may name a booking or payment server except the switch.
-const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: ROOT, encoding: "utf8" }).split("\0").filter(Boolean);
+const tracked = execFileSync("git", ["ls-files", "-z"], {cwd: ROOT, encoding: "utf8"}).split("\0").filter(Boolean);
 for (const file of tracked) {
-  if (file === SWITCH || file.startsWith("tests/") || file.startsWith(".github/") || file.endsWith(".md")) continue;
-  if (/\.(jpe?g|png|gif|webp|ico|woff2?)$/i.test(file)) continue;
-  readFileSync(join(ROOT, file), "utf8").split(/\r?\n/).forEach((line, i) => {
-    if (BOOKING_SERVER.test(line)) fail(`${file}:${i + 1} names a booking or payment server. Use data-api-path="/..." instead.`);
-  });
+	if (file === SWITCH || file.startsWith("tests/") || file.startsWith(".github/") || file.endsWith(".md")) continue;
+	if (/\.(jpe?g|png|gif|webp|ico|woff2?)$/i.test(file)) continue;
+	readFileSync(join(ROOT, file), "utf8").split(/\r?\n/).forEach((line, i) => {
+		if (BOOKING_SERVER.test(line)) fail(`${file}:${i + 1} names a booking or payment server. Use data-api-path="/..." instead.`);
+	});
 }
 
 // 2. Crawlers that don't run scripts get the same file at every address. It must be the live page.
@@ -125,7 +126,7 @@ console.log(`Crawler without scripts, every address: live wording, no noindex ta
 
 // 3. Cloudflare answers an address that isn't a file with 404.html, which leads back home.
 const wrangler = readFileSync(join(ROOT, "wrangler.jsonc"), "utf8");
-if (!/"not_found_handling"\s*:\s*"404-page"/.test(wrangler)) fail('wrangler.jsonc must set assets.not_found_handling to "404-page"');
+if (!/"not_found_handling"\s*:\s*"404-page"/.test(wrangler)) fail("wrangler.jsonc must set assets.not_found_handling to \"404-page\"");
 if (!existsSync(join(ROOT, "404.html")) || !/href="\/"/.test(readFileSync(join(ROOT, "404.html"), "utf8"))) fail("404.html must exist and link to the home page");
 
 // 4. Each address in Chrome.
@@ -133,135 +134,138 @@ const chrome = findChrome();
 const work = mkdtempSync(join(tmpdir(), "tutorlyfe-site-"));
 const requests = [];
 try {
-  execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj", "/CN=localhost",
-    "-keyout", join(work, "key.pem"), "-out", join(work, "cert.pem")], { stdio: "ignore" });
-  const server = createServer({ key: readFileSync(join(work, "key.pem")), cert: readFileSync(join(work, "cert.pem")) }, serve);
-  await new Promise((done) => server.listen(0, "127.0.0.1", done));
-  const port = server.address().port;
-  const results = await Promise.all(ADDRESSES.map(([host]) => render(host, port)));
-  server.close();
+	execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj", "/CN=localhost",
+		"-keyout", join(work, "key.pem"), "-out", join(work, "cert.pem")], {stdio: "ignore"});
+	const server = createServer({key: readFileSync(join(work, "key.pem")), cert: readFileSync(join(work, "cert.pem"))}, serve);
+	await new Promise((done) => server.listen(0, "127.0.0.1", done));
+	const port = server.address().port;
+	const results = await Promise.all(ADDRESSES.map(([host]) => render(host, port)));
+	server.close();
 
-  console.log(`${"Address".padEnd(42)} ${"Version".padEnd(8)} ${"Booking links → server".padEnd(42)} ${"Forms sent".padEnd(28)} Search`);
-  ADDRESSES.forEach(([host, version, label], i) => {
-    const live = version === "live";
-    const api = live ? LIVE_API : PREVIEW_API;
-    const where = (problem) => fail(`${host} (${label}): ${problem}`);
-    const r = results[i];
-    if (r.error) return where(r.error);
+	console.log(`${"Address".padEnd(42)} ${"Version".padEnd(8)} ${"Booking links → server".padEnd(42)} ${"Forms sent".padEnd(28)} Search`);
+	ADDRESSES.forEach(([host, version, label], i) => {
+		const live = version === "live";
+		const api = live ? LIVE_API : PREVIEW_API;
+		const where = (problem) => fail(`${host} (${label}): ${problem}`);
+		const r = results[i];
+		if (r.error) return where(r.error);
 
-    if (r.site !== version) where(`page chose the ${r.site} version`);
-    if (live && r.robots.length) where(`live page has robots "${r.robots.join(", ")}"`);
-    if (!live && !r.robots.includes("noindex")) where("preview page is not marked noindex");
+		if (r.site !== version) where(`page chose the ${r.site} version`);
+		if (live && r.robots.length) where(`live page has robots "${r.robots.join(", ")}"`);
+		if (!live && !r.robots.includes("noindex")) where("preview page is not marked noindex");
 
-    for (const link of r.links) if (link.href !== api + link.path) where(`"${link.text}" goes to ${link.href}, expected ${api}${link.path}`);
-    for (const path of VISIBLE_PATHS) if (!r.links.some((link) => link.path === path && link.shown)) where(`no visible ${path} link`);
-    for (const link of r.links) if (HIDDEN_PATHS.test(link.path)) where(`"${link.text}" links to ${link.path}, which the website doesn't offer`);
-    if (r.nav.join(" · ") !== NAV.join(" · ")) where(`top menu is "${r.nav.join(" · ")}", expected "${NAV.join(" · ")}"`);
-    if (r.signin !== "Sign in" || r.directCall.join() !== "/call/maggie,/call/maggie") where("shared sign-in or direct calendar link missing");
-    if (r.panels.includes("try") || r.panels.includes("call") || /Daily personalized support|Start practice|SAT Prep|Try the student dashboard/i.test(r.text)) where("retired offer is public");
-    if (!r.keyboard) where("availability control is not keyboard operable");
-    if (r.brand !== "book") where("the logo does not lead to the home page");
-    for (const target of r.goTargets) if (!r.panels.includes(target)) where(`a button opens "${target}", which is not a page`);
-    const other = live ? new URL(PREVIEW_API).host : new URL(LIVE_API).host;
-    for (const url of r.urls) if (url.includes(other)) where(`page links to ${url}`);
-    if (r.formsApi !== api + "/forms") where(`forms would post to ${r.formsApi}`);
+		for (const link of r.links) if (link.href !== api + link.path) where(`"${link.text}" goes to ${link.href}, expected ${api}${link.path}`);
+		for (const path of VISIBLE_PATHS) if (!r.links.some((link) => link.path === path && link.shown)) where(`no visible ${path} link`);
+		for (const link of r.links) if (HIDDEN_PATHS.test(link.path)) where(`"${link.text}" links to ${link.path}, which the website doesn't offer`);
+		if (r.nav.join(" · ") !== NAV.join(" · ")) where(`top menu is "${r.nav.join(" · ")}", expected "${NAV.join(" · ")}"`);
+		if (r.signin !== "Sign in" || r.directCall.join() !== "/call/maggie,/call/maggie") where("shared sign-in or direct calendar link missing");
+		if (r.panels.includes("try") || r.panels.includes("call") || /Daily personalized support|Start practice|SAT Prep|Try the student dashboard/i.test(r.text)) where("retired offer is public");
+		if (!r.keyboard) where("availability control is not keyboard operable");
+		if (r.brand !== "book") where("the logo does not lead to the home page");
+		for (const target of r.goTargets) if (!r.panels.includes(target)) where(`a button opens "${target}", which is not a page`);
+		const other = live ? new URL(PREVIEW_API).host : new URL(LIVE_API).host;
+		for (const url of r.urls) if (url.includes(other)) where(`page links to ${url}`);
+		if (r.formsApi !== api + "/forms") where(`forms would post to ${r.formsApi}`);
 
-    const words = r.text.match(PREVIEW_WORDS);
-    if (words) where(`shows preview wording "${words[0]}"`);
-    if (r.text !== results[0].text) where("visible copy differs from the production host");
-    if (!r.applyShown || !r.applyReachesForm || !r.forms["tj-apply"].shown) where("Apply now does not reach the tutor application");
-    if (r.forms.callForm.shown) where("legacy call request form is visible");
-    if (r.forms["tj-apply"].label !== "Submit application" || r.forms.callForm.label !== "Request my free intro call")
-      where("unexpected submission labels");
-    for (const [id, form] of Object.entries(r.forms)) {
-      if (form.disabled !== !live) where(`${id} submit button has the wrong state`);
-    }
-    if (!r.tutorFormReady) where("test could not fill in the tutor application");
+		const words = r.text.match(PREVIEW_WORDS);
+		if (words) where(`shows preview wording "${words[0]}"`);
+		if (r.text !== results[0].text) where("visible copy differs from the production host");
+		if (!r.applyShown || !r.applyReachesForm || !r.forms["tj-apply"].shown) where("Apply now does not reach the tutor application");
+		if (r.forms.callForm.shown) where("legacy call request form is visible");
+		if (r.forms["tj-apply"].label !== "Submit application" || r.forms.callForm.label !== "Request my free intro call")
+			where("unexpected submission labels");
+		for (const [id, form] of Object.entries(r.forms)) {
+			if (form.disabled !== !live) where(`${id} submit button has the wrong state`);
+		}
+		if (!r.tutorFormReady) where("test could not fill in the tutor application");
 
-    const origin = host === "localhost" ? `https://localhost:${port}` : `https://${host}`;
-    const sent = requests.filter((q) => q.origin === origin);
-    const posts = sent.filter((q) => q.method === "POST" && q.path === "/forms");
-    if (live) {
-      const kinds = posts.map((q) => `${q.host}:${new URLSearchParams(q.body).get("form-name")}`).sort().join(" ");
-      if (kinds !== `${API_HOSTS[0]}:intro-call ${API_HOSTS[0]}:tutor-application`) where(`form submissions reached ${kinds || "nothing"}`);
-      if (!r.tutorForm.sent || !r.callForm.sent) where("a form did not confirm its submission");
-    } else {
-      if (sent.length) where(`contacted ${sent.map((q) => `${q.method} ${q.host}${q.path}`).join(", ")}`);
-      if (r.tutorForm.done || r.callForm.done) where("a form accepted a submission");
-    }
+		const origin = host === "localhost" ? `https://localhost:${port}` : `https://${host}`;
+		const sent = requests.filter((q) => q.origin === origin);
+		const posts = sent.filter((q) => q.method === "POST" && q.path === "/forms");
+		if (live) {
+			const kinds = posts.map((q) => `${q.host}:${new URLSearchParams(q.body).get("form-name")}`).sort().join(" ");
+			if (kinds !== `${API_HOSTS[0]}:intro-call ${API_HOSTS[0]}:tutor-application`) where(`form submissions reached ${kinds || "nothing"}`);
+			if (!r.tutorForm.sent || !r.callForm.sent) where("a form did not confirm its submission");
+		} else {
+			if (sent.length) where(`contacted ${sent.map((q) => `${q.method} ${q.host}${q.path}`).join(", ")}`);
+			if (r.tutorForm.done || r.callForm.done) where("a form accepted a submission");
+		}
 
-    const servers = [...new Set(r.links.map((link) => new URL(link.href).host))].join(", ");
-    const forms = live ? `${posts.length}/2 to ${API_HOSTS[0]}` : "0 (blocked)";
-    console.log(`${host.padEnd(42)} ${version.padEnd(8)} ${`${r.links.length} → ${servers}`.padEnd(42)} ${forms.padEnd(28)} ${live ? "indexable" : "noindex"}`);
-  });
+		const servers = [...new Set(r.links.map((link) => new URL(link.href).host))].join(", ");
+		const forms = live ? `${posts.length}/2 to ${API_HOSTS[0]}` : "0 (blocked)";
+		console.log(`${host.padEnd(42)} ${version.padEnd(8)} ${`${r.links.length} → ${servers}`.padEnd(42)} ${forms.padEnd(28)} ${live ? "indexable" : "noindex"}`);
+	});
 } finally {
-  rmSync(work, { recursive: true, force: true });
+	rmSync(work, {recursive: true, force: true});
 }
 
 if (failures.length) {
-  console.error(`\n${failures.length} problem(s):\n- ${failures.join("\n- ")}`);
-  process.exit(1);
+	console.error(`\n${failures.length} problem(s):\n- ${failures.join("\n- ")}`);
+	process.exit(1);
 }
 console.log(`\nPassed: ${ADDRESSES.length} addresses; only the live addresses get the live version, and previews sent nothing.`);
 
 function serve(request, response) {
-  const url = new URL(request.url, "https://local");
-  const host = (request.headers.host || "").replace(/:\d+$/, "");
-  if (API_HOSTS.includes(host)) {
-    let body = "";
-    request.on("data", (chunk) => { body += chunk; });
-    request.on("end", () => {
-      requests.push({ host, method: request.method, path: url.pathname, origin: request.headers.origin || "", body });
-      const ok = request.method === "POST" && url.pathname === "/forms";
-      response.writeHead(ok ? 200 : 404, { "Content-Type": "application/json", "Access-Control-Allow-Origin": request.headers.origin || "*" });
-      response.end(JSON.stringify({ ok }));
-    });
-    return;
-  }
-  const path = decodeURIComponent(url.pathname);
-  if (path === "/__check.html") return send(response, 200, ".html", HARNESS);
-  const file = normalize(join(ROOT, path === "/" ? "index.html" : path));
-  const inside = file.startsWith(ROOT + sep) && !file.slice(ROOT.length).includes(`${sep}.`);
-  if (!inside || !existsSync(file)) return send(response, 404, ".txt", "Not found");
-  send(response, 200, extname(file), readFileSync(file));
+	const url = new URL(request.url, "https://local");
+	const host = (request.headers.host || "").replace(/:\d+$/, "");
+	if (API_HOSTS.includes(host)) {
+		let body = "";
+		request.on("data", (chunk) => { body += chunk; });
+		request.on("end", () => {
+			requests.push({host, method: request.method, path: url.pathname, origin: request.headers.origin || "", body});
+			const ok = request.method === "POST" && url.pathname === "/forms";
+			response.writeHead(ok ? 200 : 404, {"Content-Type": "application/json", "Access-Control-Allow-Origin": request.headers.origin || "*"});
+			response.end(JSON.stringify({ok}));
+		});
+		return;
+	}
+	const path = decodeURIComponent(url.pathname);
+	if (path === "/__check.html") return send(response, 200, ".html", HARNESS);
+	const file = normalize(join(ROOT, path === "/" ? "index.html" : path));
+	const inside = file.startsWith(ROOT + sep) && !file.slice(ROOT.length).includes(`${sep}.`);
+	if (!inside || !existsSync(file)) return send(response, 404, ".txt", "Not found");
+	send(response, 200, extname(file), readFileSync(file));
 }
 
 function send(response, status, ext, body) {
-  const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".png": "image/png" };
-  response.writeHead(status, { "Content-Type": types[ext] || "text/plain", "Cache-Control": "no-store" });
-  response.end(body);
+	const types = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".png": "image/png"};
+	response.writeHead(status, {"Content-Type": types[ext] || "text/plain", "Cache-Control": "no-store"});
+	response.end(body);
 }
 
 function render(host, port) {
-  const profile = mkdtempSync(join(work, "profile-"));
-  const target = host === "localhost" ? `https://localhost:${port}` : `https://${host}`;
-  const rules = [host === "localhost" ? "MAP localhost 127.0.0.1" : `MAP ${host} 127.0.0.1:${port}`, ...API_HOSTS.map((api) => `MAP ${api} 127.0.0.1:${port}`), "MAP * ~NOTFOUND"];
-  const args = [
-    "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--disable-extensions",
-    `--user-data-dir=${profile}`, "--ignore-certificate-errors", "--window-size=1400,1000",
-    `--host-resolver-rules=${rules.join(", ")}`,
-    "--virtual-time-budget=15000", "--dump-dom", `${target}/__check.html`,
-  ];
-  if (process.env.CI) args.unshift("--no-sandbox");
-  return new Promise((done) => {
-    execFile(chrome, args, { timeout: 90000, maxBuffer: 32 << 20 }, (error, stdout) => {
-      const match = /<pre id="out">([^<]*)<\/pre>/.exec(stdout || "");
-      if (match && match[1]) return done(JSON.parse(decodeURIComponent(match[1])));
-      done({ error: `page did not finish loading in Chrome${error ? ` (${error.message.split("\n")[0]})` : ""}` });
-    });
-  });
+	const profile = mkdtempSync(join(work, "profile-"));
+	const target = host === "localhost" ? `https://localhost:${port}` : `https://${host}`;
+	const rules = [host === "localhost" ? "MAP localhost 127.0.0.1" : `MAP ${host} 127.0.0.1:${port}`, ...API_HOSTS.map((api) => `MAP ${api} 127.0.0.1:${port}`), "MAP * ~NOTFOUND"];
+	const args = [
+		"--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--disable-extensions",
+		`--user-data-dir=${profile}`, "--ignore-certificate-errors", "--window-size=1400,1000",
+		`--host-resolver-rules=${rules.join(", ")}`,
+		"--virtual-time-budget=15000", "--dump-dom", `${target}/__check.html`,
+	];
+	if (process.env.CI) args.unshift("--no-sandbox");
+	return new Promise((done) => {
+		execFile(chrome, args, {timeout: 90000, maxBuffer: 32 << 20}, (error, stdout) => {
+			const match = /<pre id="out">([^<]*)<\/pre>/.exec(stdout || "");
+			if (match && match[1]) return done(JSON.parse(decodeURIComponent(match[1])));
+			done({error: `page did not finish loading in Chrome${error ? ` (${error.message.split("\n")[0]})` : ""}`});
+		});
+	});
 }
 
 function findChrome() {
-  const candidates = [process.env.CHROME_BIN, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    "/Applications/Chromium.app/Contents/MacOS/Chromium"].filter(Boolean);
-  for (const name of ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser"]) {
-    try { candidates.push(execFileSync("which", [name], { encoding: "utf8" }).trim()); } catch {}
-  }
-  const found = candidates.find((path) => path && existsSync(path));
-  if (!found) {
-    console.error("Chrome was not found. Install Chrome or set CHROME_BIN; this check cannot pass without a browser.");
-    process.exit(1);
-  }
-  return found;
+	const candidates = [process.env.CHROME_BIN, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+		"/Applications/Chromium.app/Contents/MacOS/Chromium"].filter(Boolean);
+	for (const name of ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser"]) {
+		try {
+			candidates.push(execFileSync("which", [name], {encoding: "utf8"}).trim());
+		} catch {
+		}
+	}
+	const found = candidates.find((path) => path && existsSync(path));
+	if (!found) {
+		console.error("Chrome was not found. Install Chrome or set CHROME_BIN; this check cannot pass without a browser.");
+		process.exit(1);
+	}
+	return found;
 }
