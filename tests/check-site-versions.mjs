@@ -89,14 +89,15 @@ frame.onload = async () => {
   }
   $("tj-name").value = "Test Tutor"; $("tj-email").value = "tutor@example.invalid";
   d.querySelector("#tj-subjChips .chip").click();
-  const cell = d.querySelector("#tj-grid .c"); cell.scrollIntoView({ block: "center" });
-  const box = cell.getBoundingClientRect();
-  const at = { bubbles: true, pointerId: 1, clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 };
-  $("tj-grid").dispatchEvent(new w.PointerEvent("pointerdown", at)); w.dispatchEvent(new w.PointerEvent("pointerup", at));
-  const pressed = cell.getAttribute("aria-pressed") === "true";
-  cell.click();
-  r.keyboard = pressed && cell.tagName === "BUTTON" && cell.getAttribute("aria-pressed") === "false" && !!cell.getAttribute("aria-label");
-  cell.click();
+  $("tj-day").value = "6";
+  $("tj-from").value = "9";
+  $("tj-to").value = "10";
+  $("tj-addHours").focus();
+  $("tj-addHours").click();
+  const added = $("tj-times").textContent;
+  d.querySelector("#tj-times button").click();
+  r.keyboard = added.includes("Sunday: 4pm–5pm") && !$("tj-times").children.length && d.activeElement === $("tj-day");
+  $("tj-addHours").click();
   r.tutorFormReady = $("tj-slotCount").textContent === "1 hour selected";
   $("tj-apply").requestSubmit();
   $("cName").value = "Test Parent"; $("cEmail").value = "parent@example.invalid";

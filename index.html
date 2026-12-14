@@ -27,9 +27,10 @@
     <div class="hero">
       <div>
         <h1>High school math in <em>small groups</em></h1>
-        <p class="lead">Bring questions from class to online office hours twice a week.</p>
+        <p class="lead">Bring a problem from class and work through it with a tutor. Each subject meets twice a week online.</p>
         <p class="rate"><strong>$100 a week</strong> for one subject<br>$50 a week for each additional subject</p>
-        <a class="btn" href="#call" data-api-path="/call/maggie">Book a free 15-minute call with Maggie</a>
+        <p class="calltext" id="intro-details">Free 15-minute video call with Maggie</p>
+        <a class="btn" href="#call" data-api-path="/call/maggie" aria-describedby="intro-details">Book a call</a>
       </div>
       <figure class="photo">
         <img src="img/maggie.jpg" alt="">
@@ -92,9 +93,9 @@
           <li>Fluent Spanish, with two years fully immersed abroad</li>
 
         </ul>
-        <h3 style="margin-top:16px">Teaching background</h3>
+        <details class="teaching-background"><summary>Teaching background</summary>
         <div class="tags"><span>SAT Math</span><span>ACT Math</span><span>Algebra 1</span><span>Algebra 2</span><span>Geometry</span><span>Trigonometry</span><span>Precalculus</span><span>Calculus</span><span>Differential Equations</span><span>Physics</span><span>Chemistry</span><span>Mechanical Engineering</span><span>Elementary Math</span><span>Spanish</span></div>
-        <p class="muted" style="font-size:14px">Also teaches ASVAB, French, GED, Grammar, Prealgebra, Proofreading, Reading and Vocabulary.</p>
+        <p class="muted" style="font-size:14px">Also teaches ASVAB, French, GED, Grammar, Prealgebra, Proofreading, Reading and Vocabulary.</p></details>
         <p class="script" style="font-size:26px;margin-top:10px">"Sometimes a five minute chat can prevent an hour of unproductive struggle."</p>
       </div>
     </div></div>
@@ -160,11 +161,19 @@
     <label class="f">Experience with students with ADHD, executive-function, or special-education needs?</label>
     <div class="chips" id="tj-ldChips"></div>
 
-    <label class="f">When are you available to tutor? <span class="req">*</span></label>
-    <p class="muted" style="font-size:14px;margin:0">Eastern time · Select individual hours or drag across the grid.</p>
-    <div class="gridwrap" tabindex="0" role="region" aria-label="Weekly availability"><div class="grid" id="tj-grid"></div></div>
-    <div class="gridtools"><button type="button" class="btn ghost" id="tj-clearGrid">Clear all</button><span class="muted" style="font-size:14px" id="tj-slotCount">0 hours selected</span></div>
-    <div class="summary" id="tj-availSummary"></div>
+    <fieldset class="availability">
+      <legend>Weekly availability <span class="req">*</span></legend>
+      <p class="muted">Eastern time</p>
+      <div class="availability-fields">
+        <label>Day<select id="tj-day"></select></label>
+        <label>From<select id="tj-from"></select></label>
+        <label>To<select id="tj-to"></select></label>
+      </div>
+      <button type="button" class="btn ghost" id="tj-addHours">Add time</button>
+      <p class="err" id="tj-availError" role="alert" hidden></p>
+      <ul id="tj-times" aria-label="Selected times"></ul>
+      <p id="tj-slotCount" class="muted" role="status"></p>
+    </fieldset>
 
     <div class="row">
       <div><label class="f" for="tj-rate">Desired pay per hour (optional)</label><input type="text" id="tj-rate" placeholder="e.g. $30/hr"></div>
