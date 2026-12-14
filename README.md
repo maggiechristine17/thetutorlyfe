@@ -8,10 +8,10 @@ Cloudflare (Worker `square-feather-ec59`) deploys this site automatically whenev
 
 All addresses use the same page content, navigation, sign-in and application form. The hostname selects the backend and permissions at runtime, so merging `dev` into `main` requires no URL or copy changes.
 
-| Website address | API | Submissions | Search |
-| --- | --- | --- | --- |
-| `thetutorlyfe.com` and `www.thetutorlyfe.com` | `api.thetutorlyfe.com` | Enabled | Indexable |
-| All others, including `thetutorlyfe.jacobdanderson.net`, Cloudflare previews and local copies | `api.thetutorlyfe.jacobdanderson.net` | Blocked | Noindex |
+| Website address                                                                               | API                                   | Submissions | Search    |
+|-----------------------------------------------------------------------------------------------|---------------------------------------|-------------|-----------|
+| `thetutorlyfe.com` and `www.thetutorlyfe.com`                                                 | `api.thetutorlyfe.com`                | Enabled     | Indexable |
+| All others, including `thetutorlyfe.jacobdanderson.net`, Cloudflare previews and local copies | `api.thetutorlyfe.jacobdanderson.net` | Blocked     | Noindex   |
 
 Use paths such as `data-api-path="/call/maggie"` in `index.html`. Only `assets/site-version.js` names the booking servers.
 
@@ -29,6 +29,5 @@ us and the footer. Paid registration stays with staff during the call.
 SAT enrollment is on hold until course dates and billing are approved.
 Use the API’s /policies page for the terms families see before payment.
 
-The older dashboard demo and private lesson page are archived under
-legacy/, excluded from static publishing. Old #call links lead to the
-calendar and #try returns home. Keep the paired API dev release in sync.
+Old #call links lead to the calendar and #try returns home. Keep the paired
+API dev release in sync.

@@ -1,208 +1,241 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Tutor Lyfe | Online math tutoring for high school students</title>
-<meta name="description" content="Small-group office hours in Algebra 1, Algebra 2 and Geometry. Meet twice a week online, from $100 a week. Book a free 15-minute call with Maggie.">
-<link rel="canonical" href="https://thetutorlyfe.com/">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Nunito:wght@400;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/home.css">
-<script src="assets/site-version.js"></script>
+	<meta charset="utf-8">
+	<meta content="width=device-width, initial-scale=1" name="viewport">
+	<title>The Tutor Lyfe | Online math tutoring for high school students</title>
+	<meta content="Small-group office hours in Algebra 1, Algebra 2 and Geometry. Meet twice a week online, from $100 a week. Book a free 15-minute call with Maggie." name="description">
+	<link href="https://thetutorlyfe.com/" rel="canonical">
+	<link href="https://fonts.googleapis.com" rel="preconnect">
+	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Nunito:wght@400;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+	<link href="assets/home.css" rel="stylesheet">
+	<script src="assets/site-version.js"></script>
 </head>
 <body>
-<div class="topbar"><div class="topbar-in">
-  <a class="brand" href="#book" data-go="book" aria-label="The Tutor Lyfe home page"><img src="img/logo.jpg" alt=""><span class="bn">The Tutor <span>Lyfe</span></span></a>
-  <nav aria-label="Main">
-    <a href="#book" data-tab="book" aria-current="page">Home</a>
-    <a href="#call" class="call-link" data-api-path="/call/maggie">Book a call</a>
-    <a href="#about" data-tab="about">About us</a>
-    <a class="signin" href="#book" data-api-path="/app">Sign in</a>
-  </nav>
-</div></div>
+<div class="topbar">
+	<div class="topbar-in">
+		<a aria-label="The Tutor Lyfe home page" class="brand" data-go="book" href="#book"><img alt="" src="img/logo.jpg"><span class="bn">The Tutor <span>Lyfe</span></span></a>
+		<nav aria-label="Main">
+			<a aria-current="page" data-tab="book" href="#book">Home</a>
+			<a class="call-link" data-api-path="/call/maggie" href="#call">Book a call</a>
+			<a data-tab="about" href="#about">About us</a>
+			<a class="signin" data-api-path="/app" href="#book">Sign in</a>
+		</nav>
+	</div>
+</div>
 <main>
-  <!-- BOOK -->
-  <section data-panel="book">
-    <div class="hero">
-      <div>
-        <h1>High school math in <em>small groups</em></h1>
-        <p class="lead">Bring a problem from class and work through it with a tutor. Each subject meets twice a week online.</p>
-        <p class="rate"><strong>$100 a week</strong> for one subject<br>$50 a week for each additional subject</p>
-        <p class="calltext" id="intro-details">Free 15-minute video call with Maggie</p>
-        <a class="btn" href="#call" data-api-path="/call/maggie" aria-describedby="intro-details">Book a call</a>
-      </div>
-      <figure class="photo">
-        <img src="img/maggie.jpg" alt="">
-        <figcaption><strong>Maggie</strong><br>Founder and licensed math teacher</figcaption>
-      </figure>
-    </div>
-    <section class="schedule" aria-labelledby="schedule-title">
-      <div class="schedule-head">
-        <h2 id="schedule-title">Weekly schedule</h2>
-        <span>Eastern time</span>
-      </div>
-      <ul>
-        <li>
-          <div><h3>Algebra 1</h3><p>Equations, linear functions, exponents and quadratics</p></div>
-          <span>Tuesday <b>5–6 p.m.</b></span>
-          <span>Saturday <b>9–10 a.m.</b></span>
-        </li>
-        <li>
-          <div><h3>Algebra 2</h3><p>Statistics, polynomials, logarithms and trigonometry</p></div>
-          <span>Tuesday <b>6–7 p.m.</b></span>
-          <span>Saturday <b>10–11 a.m.</b></span>
-        </li>
-        <li>
-          <div><h3>Geometry</h3><p>Transformations, proofs, right triangles and circles</p></div>
-          <span>Wednesday <b>5–6 p.m.</b></span>
-          <span>Sunday <b>5–6 p.m.</b></span>
-        </li>
-      </ul>
-    </section>
-    <p class="center"><a href="#about" data-go="about">Meet Maggie and Joe →</a></p>
-  </section>
+	<!-- BOOK -->
+	<section data-panel="book">
+		<div class="hero">
+			<div>
+				<h1>High school math in <em>small groups</em></h1>
+				<p class="lead">Bring a problem from class and work through it with a tutor. Each subject meets twice a week online.</p>
+				<p class="rate"><strong>$100 a week</strong> for one subject<br>$50 a week for each additional subject</p>
+				<p class="calltext" id="intro-details">Free 15-minute video call with Maggie</p>
+				<a aria-describedby="intro-details" class="btn" data-api-path="/call/maggie" href="#call">Book a call</a>
+			</div>
+			<figure class="photo">
+				<img alt="" src="img/maggie.jpg">
+				<figcaption><strong>Maggie</strong><br>Founder and licensed math teacher</figcaption>
+			</figure>
+		</div>
+		<section aria-labelledby="schedule-title" class="schedule">
+			<div class="schedule-head">
+				<h2 id="schedule-title">Weekly schedule</h2>
+				<span>Eastern time</span>
+			</div>
+			<ul>
+				<li>
+					<div><h3>Algebra 1</h3>
+						<p>Equations, linear functions, exponents and quadratics</p></div>
+					<span>Tuesday <b>5–6 p.m.</b></span>
+					<span>Saturday <b>9–10 a.m.</b></span>
+				</li>
+				<li>
+					<div><h3>Algebra 2</h3>
+						<p>Statistics, polynomials, logarithms and trigonometry</p></div>
+					<span>Tuesday <b>6–7 p.m.</b></span>
+					<span>Saturday <b>10–11 a.m.</b></span>
+				</li>
+				<li>
+					<div><h3>Geometry</h3>
+						<p>Transformations, proofs, right triangles and circles</p></div>
+					<span>Wednesday <b>5–6 p.m.</b></span>
+					<span>Sunday <b>5–6 p.m.</b></span>
+				</li>
+			</ul>
+		</section>
+		<p class="center"><a data-go="about" href="#about">Meet Maggie and Joe →</a></p>
+	</section>
 
-  <!-- ABOUT US -->
-  <section data-panel="about" hidden>
-    <h1 class="page-title">Meet the tutors</h1>
-    <div class="card"><div class="profile">
-      <img src="img/maggie.jpg" alt="Maggie">
-      <div>
-        <span class="pill">📐 Math · Reading · Special Education</span>
-        <h2 style="margin-top:10px">Maggie</h2>
-        <p>I'm based in Lawrenceville, Georgia, just outside Atlanta. I started The Tutor Lyfe because every student deserves support that's patient, personal, and genuinely encouraging.</p>
-        <ul class="checks">
-          <li>Master's degree in Special Education</li>
-          <li>Georgia teaching licenses in Special Education and Mathematics</li>
-          <li>Also teaches reading and literacy</li>
-        </ul>
-        <p style="margin-top:12px"><a class="btn" href="#call" data-api-path="/call/maggie">Book a call with Maggie</a></p>
-      </div>
-    </div></div>
-    <div class="card"><div class="profile">
-      <img src="img/joe.jpg" alt="Joe">
-      <div>
-        <span class="pill">⚙️ Mechanical Engineer · Tutor</span>
-        <h2 style="margin-top:10px">Joe</h2>
-        <p>Mechanical Engineer with 10,000+ hours of one-on-one and group instruction over the past 10 years, alongside a full-time professional career.</p>
-        <ul class="checks">
-          <li>Engineering degree and an MBA</li>
-          <li>Perfect score on SAT Math; 750+ on Reading &amp; Writing</li>
-          <li>Heavily experienced with students with ADHD, EFD, ASD, and more</li>
-          <li>Fluent Spanish, with two years fully immersed abroad</li>
+	<!-- ABOUT US -->
+	<section data-panel="about" hidden>
+		<h1 class="page-title">Meet the tutors</h1>
+		<div class="card">
+			<div class="profile">
+				<img alt="Maggie" src="img/maggie.jpg">
+				<div>
+					<span class="pill">📐 Math · Reading · Special Education</span>
+					<h2 style="margin-top:10px">Maggie</h2>
+					<p>I'm based in Lawrenceville, Georgia, just outside Atlanta. I started The Tutor Lyfe because every student deserves support that's patient, personal, and genuinely encouraging.</p>
+					<ul class="checks">
+						<li>Master's degree in Special Education</li>
+						<li>Georgia teaching licenses in Special Education and Mathematics</li>
+						<li>Also teaches reading and literacy</li>
+					</ul>
+					<p style="margin-top:12px"><a class="btn" data-api-path="/call/maggie" href="#call">Book a call with Maggie</a></p>
+				</div>
+			</div>
+		</div>
+		<div class="card">
+			<div class="profile">
+				<img alt="Joe" src="img/joe.jpg">
+				<div>
+					<span class="pill">⚙️ Mechanical Engineer · Tutor</span>
+					<h2 style="margin-top:10px">Joe</h2>
+					<p>Mechanical Engineer with 10,000+ hours of one-on-one and group instruction over the past 10 years, alongside a full-time professional career.</p>
+					<ul class="checks">
+						<li>Engineering degree and an MBA</li>
+						<li>Perfect score on SAT Math; 750+ on Reading &amp; Writing</li>
+						<li>Heavily experienced with students with ADHD, EFD, ASD, and more</li>
+						<li>Fluent Spanish, with two years fully immersed abroad</li>
 
-        </ul>
-        <details class="teaching-background"><summary>Teaching background</summary>
-        <div class="tags"><span>SAT Math</span><span>ACT Math</span><span>Algebra 1</span><span>Algebra 2</span><span>Geometry</span><span>Trigonometry</span><span>Precalculus</span><span>Calculus</span><span>Differential Equations</span><span>Physics</span><span>Chemistry</span><span>Mechanical Engineering</span><span>Elementary Math</span><span>Spanish</span></div>
-        <p class="muted" style="font-size:14px">Also teaches ASVAB, French, GED, Grammar, Prealgebra, Proofreading, Reading and Vocabulary.</p></details>
-        <p class="script" style="font-size:26px;margin-top:10px">"Sometimes a five minute chat can prevent an hour of unproductive struggle."</p>
-      </div>
-    </div></div>
-  </section>
+					</ul>
+					<details class="teaching-background">
+						<summary>Teaching background</summary>
+						<div class="tags"><span>SAT Math</span><span>ACT Math</span><span>Algebra 1</span><span>Algebra 2</span><span>Geometry</span><span>Trigonometry</span><span>Precalculus</span><span>Calculus</span><span>Differential Equations</span><span>Physics</span><span>Chemistry</span><span>Mechanical Engineering</span><span>Elementary Math</span><span>Spanish</span></div>
+						<p class="muted" style="font-size:14px">Also teaches ASVAB, French, GED, Grammar, Prealgebra, Proofreading, Reading and Vocabulary.</p></details>
+					<p class="script" style="font-size:26px;margin-top:10px">"Sometimes a five minute chat can prevent an hour of unproductive struggle."</p>
+				</div>
+			</div>
+		</div>
+	</section>
 
-  <!-- Keep the original fallback form inactive and available for recovery. -->
-  <div hidden>
-    <form class="card" id="callForm" novalidate hidden>
-      <span class="eyebrow">Not sure yet?</span>
-      <h2>Book a free intro call with Maggie</h2>
-      <p class="muted">No pressure. Tell me a little about your student and I'll reach out to set up a time to talk.</p>
-      <div class="row">
-        <div><label class="f" for="cName">Your name <span class="req">*</span></label><input type="text" id="cName" autocomplete="name"></div>
-        <div><label class="f" for="cEmail">Email <span class="req">*</span></label><input type="email" id="cEmail" autocomplete="email"></div>
-        <div><label class="f" for="cPhone">Phone</label><input type="tel" id="cPhone" autocomplete="tel"></div>
-      </div>
-      <div class="row">
-        <div><label class="f" for="cGrade">Student's grade</label><input type="text" id="cGrade"></div>
-        <div><label class="f" for="cNeed">What do they need help with?</label>
-          <select id="cNeed"><option value="">Select…</option><option>Math</option><option>Reading &amp; literacy</option><option>SAT / ACT prep</option><option>Science</option><option>Special-education / learning support</option><option>Not sure yet</option></select></div>
-      </div>
-      <label class="f" for="cTimes">Good days and times to call</label><input type="text" id="cTimes" placeholder="e.g. weekdays after 4pm">
-      <label class="f" for="cNotes">Anything else I should know?</label><textarea id="cNotes"></textarea>
-      <div class="err" id="callErr" hidden></div>
-      <p style="margin-top:18px"><button class="btn" type="submit" id="callBtn">Request my free intro call</button></p>
-    </form>
-    <div class="card" id="callDone" hidden>
-      <div class="ok"><h2 id="callDoneH">Thank you! I'll be in touch soon.</h2><p id="callDoneP">I'll reach out by email to set up your free intro call.</p></div>
-      <div id="callCopy" hidden style="margin-top:14px"><textarea id="callText" readonly style="min-height:140px"></textarea></div>
-    </div>
-  </div>
-  <section data-panel="join" hidden><div id="tj">
-  <div class="hiring">
-    <h1>Teach with The Tutor Lyfe</h1>
-    <p>Tutor online on a schedule that fits yours. We match you with students and handle scheduling and payments.</p>
-    <p>We’re looking for tutors who know their subject, explain it patiently and communicate well with families. Teaching credentials and experience supporting students with learning differences are a plus.</p>
+	<!-- Keep the original fallback form inactive and available for recovery. -->
+	<div hidden>
+		<form class="card" hidden id="callForm" novalidate>
+			<span class="eyebrow">Not sure yet?</span>
+			<h2>Book a free intro call with Maggie</h2>
+			<p class="muted">No pressure. Tell me a little about your student and I'll reach out to set up a time to talk.</p>
+			<div class="row">
+				<div><label class="f" for="cName">Your name <span class="req">*</span></label><input autocomplete="name" id="cName" type="text"></div>
+				<div><label class="f" for="cEmail">Email <span class="req">*</span></label><input autocomplete="email" id="cEmail" type="email"></div>
+				<div><label class="f" for="cPhone">Phone</label><input autocomplete="tel" id="cPhone" type="tel"></div>
+			</div>
+			<div class="row">
+				<div><label class="f" for="cGrade">Student's grade</label><input id="cGrade" type="text"></div>
+				<div><label class="f" for="cNeed">What do they need help with?</label>
+					<select id="cNeed">
+						<option value="">Select…</option>
+						<option>Math</option>
+						<option>Reading &amp; literacy</option>
+						<option>SAT / ACT prep</option>
+						<option>Science</option>
+						<option>Special-education / learning support</option>
+						<option>Not sure yet</option>
+					</select></div>
+			</div>
+			<label class="f" for="cTimes">Good days and times to call</label><input id="cTimes" placeholder="e.g. weekdays after 4pm" type="text">
+			<label class="f" for="cNotes">Anything else I should know?</label><textarea id="cNotes"></textarea>
+			<div class="err" hidden id="callErr"></div>
+			<p style="margin-top:18px">
+				<button class="btn" id="callBtn" type="submit">Request my free intro call</button>
+			</p>
+		</form>
+		<div class="card" hidden id="callDone">
+			<div class="ok"><h2 id="callDoneH">Thank you! I'll be in touch soon.</h2>
+				<p id="callDoneP">I'll reach out by email to set up your free intro call.</p></div>
+			<div hidden id="callCopy" style="margin-top:14px"><textarea id="callText" readonly style="min-height:140px"></textarea></div>
+		</div>
+	</div>
+	<section data-panel="join" hidden>
+		<div id="tj">
+			<div class="hiring">
+				<h1>Teach with The Tutor Lyfe</h1>
+				<p>Tutor online on a schedule that fits yours. We match you with students and handle scheduling and payments.</p>
+				<p>We’re looking for tutors who know their subject, explain it patiently and communicate well with families. Teaching credentials and experience supporting students with learning differences are a plus.</p>
 
-    <button type="button" class="btn" data-scroll="tj-apply">Apply now</button>
-  </div>
-  <form class="card" id="tj-apply" novalidate>
-    <h2>Tutor application</h2>
-    <div class="row">
-      <div><label class="f" for="tj-name">Full name <span class="req">*</span></label><input type="text" id="tj-name" autocomplete="name"></div>
-      <div><label class="f" for="tj-email">Email <span class="req">*</span></label><input type="email" id="tj-email" autocomplete="email"></div>
-      <div><label class="f" for="tj-phone">Phone</label><input type="tel" id="tj-phone" autocomplete="tel"></div>
-    </div>
-    <div class="row">
-      <div><label class="f" for="tj-location">City / state (or country)</label><input type="text" id="tj-location" autocomplete="address-level2"></div>
-      <div><label class="f" for="tj-experience">Years of teaching or tutoring</label>
-        <select id="tj-experience"><option value="">Select…</option><option>Less than 1</option><option>1–2</option><option>3–5</option><option>6–10</option><option>10+</option></select></div>
-    </div>
+				<button class="btn" data-scroll="tj-apply" type="button">Apply now</button>
+			</div>
+			<form class="card" id="tj-apply" novalidate>
+				<h2>Tutor application</h2>
+				<div class="row">
+					<div><label class="f" for="tj-name">Full name <span class="req">*</span></label><input autocomplete="name" id="tj-name" type="text"></div>
+					<div><label class="f" for="tj-email">Email <span class="req">*</span></label><input autocomplete="email" id="tj-email" type="email"></div>
+					<div><label class="f" for="tj-phone">Phone</label><input autocomplete="tel" id="tj-phone" type="tel"></div>
+				</div>
+				<div class="row">
+					<div><label class="f" for="tj-location">City / state (or country)</label><input autocomplete="address-level2" id="tj-location" type="text"></div>
+					<div><label class="f" for="tj-experience">Years of teaching or tutoring</label>
+						<select id="tj-experience">
+							<option value="">Select…</option>
+							<option>Less than 1</option>
+							<option>1–2</option>
+							<option>3–5</option>
+							<option>6–10</option>
+							<option>10+</option>
+						</select></div>
+				</div>
 
-    <label class="f">What subjects can you teach? <span class="req">*</span></label>
-    <div class="chips" id="tj-subjChips"></div>
-    <input type="text" id="tj-subjOther" aria-label="Other subjects or courses" placeholder="Other subjects or specific courses" style="margin-top:8px">
+				<label class="f">What subjects can you teach? <span class="req">*</span></label>
+				<div class="chips" id="tj-subjChips"></div>
+				<input aria-label="Other subjects or courses" id="tj-subjOther" placeholder="Other subjects or specific courses" style="margin-top:8px" type="text">
 
-    <label class="f">Which grade levels?</label>
-    <div class="chips" id="tj-gradeChips"></div>
+				<label class="f">Which grade levels?</label>
+				<div class="chips" id="tj-gradeChips"></div>
 
-    <label class="f" for="tj-credentials">Degrees, certifications, or licenses</label>
-    <input type="text" id="tj-credentials" placeholder="e.g. B.S. Mathematics, Georgia teaching certificate">
+				<label class="f" for="tj-credentials">Degrees, certifications, or licenses</label>
+				<input id="tj-credentials" placeholder="e.g. B.S. Mathematics, Georgia teaching certificate" type="text">
 
-    <label class="f">Experience with students with ADHD, executive-function, or special-education needs?</label>
-    <div class="chips" id="tj-ldChips"></div>
+				<label class="f">Experience with students with ADHD, executive-function, or special-education needs?</label>
+				<div class="chips" id="tj-ldChips"></div>
 
-    <fieldset class="availability">
-      <legend>Weekly availability <span class="req">*</span></legend>
-      <p class="muted">Eastern time</p>
-      <div class="availability-fields">
-        <label>Day<select id="tj-day"></select></label>
-        <label>From<select id="tj-from"></select></label>
-        <label>To<select id="tj-to"></select></label>
-      </div>
-      <button type="button" class="btn ghost" id="tj-addHours">Add time</button>
-      <p class="err" id="tj-availError" role="alert" hidden></p>
-      <ul id="tj-times" aria-label="Selected times"></ul>
-      <p id="tj-slotCount" class="muted" role="status"></p>
-    </fieldset>
+				<fieldset class="availability">
+					<legend>Weekly availability <span class="req">*</span></legend>
+					<p class="muted">Eastern time</p>
+					<div class="availability-fields">
+						<label>Day<select id="tj-day"></select></label>
+						<label>From<select id="tj-from"></select></label>
+						<label>To<select id="tj-to"></select></label>
+					</div>
+					<button class="btn ghost" id="tj-addHours" type="button">Add time</button>
+					<p class="err" hidden id="tj-availError" role="alert"></p>
+					<ul aria-label="Selected times" id="tj-times"></ul>
+					<p class="muted" id="tj-slotCount" role="status"></p>
+				</fieldset>
 
-    <div class="row">
-      <div><label class="f" for="tj-rate">Desired pay per hour (optional)</label><input type="text" id="tj-rate" placeholder="e.g. $30/hr"></div>
-      <div><label class="f" for="tj-link">Résumé, LinkedIn, or tutoring profile link</label><input type="text" id="tj-link" placeholder="https://"></div>
-    </div>
-    <label class="f" for="tj-why">Why do you love tutoring?</label>
-    <textarea id="tj-why"></textarea>
-    <label class="f" for="tj-ai">How do you use (or want to use) AI in your teaching?</label>
-    <textarea id="tj-ai"></textarea>
+				<div class="row">
+					<div><label class="f" for="tj-rate">Desired pay per hour (optional)</label><input id="tj-rate" placeholder="e.g. $30/hr" type="text"></div>
+					<div><label class="f" for="tj-link">Résumé, LinkedIn, or tutoring profile link</label><input id="tj-link" placeholder="https://" type="text"></div>
+				</div>
+				<label class="f" for="tj-why">Why do you love tutoring?</label>
+				<textarea id="tj-why"></textarea>
+				<label class="f" for="tj-ai">How do you use (or want to use) AI in your teaching?</label>
+				<textarea id="tj-ai"></textarea>
 
-    <div class="err" role="alert" id="tj-formErr" hidden></div>
-    <p style="margin-top:18px"><button class="btn" type="submit" id="tj-submitBtn">Submit application</button></p>
-  </form>
+				<div class="err" hidden id="tj-formErr" role="alert"></div>
+				<p style="margin-top:18px">
+					<button class="btn" id="tj-submitBtn" type="submit">Submit application</button>
+				</p>
+			</form>
 
-  <div class="card" tabindex="-1" id="tj-doneCard" hidden>
-    <div class="ok"><h2 id="tj-doneMsg">Application received</h2><a href="#book">Back to home</a></div>
-    <div id="tj-copyFallback" hidden style="margin-top:14px">
-      <p class="muted">Copy your answers and <a href="mailto:hello@thetutorlyfe.com">email your application</a>.</p>
-      <textarea id="tj-copyText" aria-label="Your application" readonly style="min-height:180px"></textarea>
-      <p style="margin-top:8px"><button class="btn ghost" id="tj-copyBtn" type="button">Copy my answers</button></p>
-    </div>
-  </div>
+			<div class="card" hidden id="tj-doneCard" tabindex="-1">
+				<div class="ok"><h2 id="tj-doneMsg">Application received</h2><a href="#book">Back to home</a></div>
+				<div hidden id="tj-copyFallback" style="margin-top:14px">
+					<p class="muted">Copy your answers and <a href="mailto:hello@thetutorlyfe.com">email your application</a>.</p>
+					<textarea aria-label="Your application" id="tj-copyText" readonly style="min-height:180px"></textarea>
+					<p style="margin-top:8px">
+						<button class="btn ghost" id="tj-copyBtn" type="button">Copy my answers</button>
+					</p>
+				</div>
+			</div>
 
-  </div>
-  <script src="assets/tutor-application.js"></script>
-  </section>
+		</div>
+		<script src="assets/tutor-application.js"></script>
+	</section>
 
 </main>
-<footer>The Tutor Lyfe · Lawrenceville, GA · <a href="#join" data-go="join">Tutor with us</a> · <a href="#book" data-api-path="/policies">Office hours &amp; privacy</a></footer>
+<footer>The Tutor Lyfe · Lawrenceville, GA · <a data-go="join" href="#join">Tutor with us</a> · <a data-api-path="/policies" href="#book">Office hours &amp; privacy</a></footer>
 <script src="assets/navigation.js"></script>
 <script src="assets/intro-call-form.js"></script>
 
