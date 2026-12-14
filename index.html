@@ -4,7 +4,7 @@
 	<meta charset="utf-8">
 	<meta content="width=device-width, initial-scale=1" name="viewport">
 	<title>The Tutor Lyfe | Online math tutoring for high school students</title>
-	<meta content="Small-group office hours in Algebra 1, Algebra 2 and Geometry. Meet twice a week online, from $100 a week. Book a free 15-minute call with Maggie." name="description">
+	<meta content="Small-group office hours in Algebra 1, Algebra 2, Geometry and SAT Math. Meet twice a week online, from $100 a week. Book a free 15-minute call with Maggie." name="description">
 	<link href="https://thetutorlyfe.com/" rel="canonical">
 	<link href="https://fonts.googleapis.com" rel="preconnect">
 	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Nunito:wght@400;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
 	<script src="assets/site-version.js"></script>
 </head>
 <body>
-<div class="topbar">
+<header class="topbar">
 	<div class="topbar-in">
 		<a aria-label="The Tutor Lyfe home page" class="brand" data-go="book" href="#book"><img alt="" src="img/logo.jpg"><span class="bn">The Tutor <span>Lyfe</span></span></a>
 		<nav aria-label="Main">
@@ -22,17 +22,20 @@
 			<a class="signin" data-api-path="/app" href="#book">Sign in</a>
 		</nav>
 	</div>
-</div>
+</header>
 <main>
 	<!-- BOOK -->
 	<section data-panel="book">
 		<div class="hero">
 			<div>
 				<h1>High school math in <em>small groups</em></h1>
-				<p class="lead">Bring a problem from class and work through it with a tutor. Each subject meets twice a week online.</p>
+				<p class="lead">Work with a tutor twice a week online in Algebra 1, Algebra 2, Geometry or SAT Math.</p>
 				<p class="rate"><strong>$100 a week</strong> for one subject<br>$50 a week for each additional subject</p>
 				<p class="calltext" id="intro-details">Free 15-minute video call with Maggie</p>
-				<a aria-describedby="intro-details" class="btn" data-api-path="/call/maggie" href="#call">Book a call</a>
+				<div class="hero-actions">
+					<a aria-describedby="intro-details" class="btn" data-api-path="/call/maggie" href="#call">Book a call</a>
+					<a class="btn ghost" data-api-path="/office-hours/options" href="#schedule-title" id="payment-options">Payment options</a>
+				</div>
 			</div>
 			<figure class="photo">
 				<img alt="" src="img/maggie.jpg">
@@ -41,8 +44,7 @@
 		</div>
 		<section aria-labelledby="schedule-title" class="schedule">
 			<div class="schedule-head">
-				<h2 id="schedule-title">Weekly schedule</h2>
-				<span>Eastern time</span>
+				<h2 id="schedule-title">Weekly schedule <small>(Eastern time)</small></h2>
 			</div>
 			<ul>
 				<li>
@@ -62,6 +64,11 @@
 						<p>Transformations, proofs, right triangles and circles</p></div>
 					<span>Wednesday <b>5–6 p.m.</b></span>
 					<span>Sunday <b>5–6 p.m.</b></span>
+				</li>
+				<li>
+					<div><h3>SAT Math</h3><p>Algebra, data analysis and geometry</p></div>
+					<span>Wednesday <b>6–7 p.m.</b></span>
+					<span>Sunday <b>6–7 p.m.</b></span>
 				</li>
 			</ul>
 		</section>
@@ -220,7 +227,9 @@
 			</form>
 
 			<div class="card" hidden id="tj-doneCard" tabindex="-1">
-				<div class="ok"><h2 id="tj-doneMsg">Application received</h2><a href="#book">Back to home</a></div>
+				<div class="ok"><h1 id="tj-doneMsg">Application received</h1></div>
+				<button class="btn ghost" hidden id="tj-retry" type="button">Try again</button>
+				<p><a href="#book">Back to home</a></p>
 				<div hidden id="tj-copyFallback" style="margin-top:14px">
 					<p class="muted">Copy your answers and <a href="mailto:hello@thetutorlyfe.com">email your application</a>.</p>
 					<textarea aria-label="Your application" id="tj-copyText" readonly style="min-height:180px"></textarea>
@@ -235,8 +244,16 @@
 	</section>
 
 </main>
-<footer>The Tutor Lyfe · Lawrenceville, GA · <a data-go="join" href="#join">Tutor with us</a> · <a data-api-path="/policies" href="#book">Office hours &amp; privacy</a></footer>
+<footer>The Tutor Lyfe · Lawrenceville, GA · <a data-go="join" href="#join">Tutor with us</a> · <a href="policies.html">Office hours &amp; privacy</a></footer>
+<dialog aria-labelledby="payment-title" id="payment-choices">
+	<div class="payment-head"><h2 id="payment-title">Payment options</h2><form method="dialog"><button aria-label="Close payment options" autofocus>×</button></form></div>
+	<div class="payment-grid">
+		<section><h3>Weekly subscription</h3><strong>$100 a week</strong><p>One subject. Renews every 7 days.</p><a class="btn" data-api-path="/office-hours" href="#schedule-title">Subscribe weekly</a></section>
+		<section><h3>Prepaid weeks</h3><strong>$110 per week</strong><p>One subject. Choose how many weeks to buy. No renewal.</p><a class="btn ghost" data-api-path="/office-hours/one-time" href="#schedule-title">Pay once</a></section>
+	</div>
+</dialog>
 <script src="assets/navigation.js"></script>
+<script src="assets/payment-options.js"></script>
 <script src="assets/intro-call-form.js"></script>
 
 <script src="assets/site-links.js"></script>

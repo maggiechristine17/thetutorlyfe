@@ -33,16 +33,16 @@ const ADDRESSES = [
 	["thetutorlyfe.com.example.net", "preview", "look-alike"],
 	["localhost", "preview", "local copy"],
 ];
-// Booking links a parent must be able to see on each version. "Book a call" is the one booking button.
-const VISIBLE_PATHS = ["/call/maggie", "/app"];
-// Maggie shares office hours signup after the intro call. Private lessons
-// are outside the public signup flow.
-const HIDDEN_PATHS = /^\/(book|office-hours)(\/|$)/;
+// Public entry points are visible on each version.
+const VISIBLE_PATHS = ["/call/maggie", "/app", "/office-hours/options"];
+// Private lessons are outside the public signup flow.
+const HIDDEN_PATHS = /^\/book(\/|$)/;
 const NAV = ["Home", "Book a call", "About us"];
 const SCHEDULE = [
   ["Algebra 1", "Tuesday 5–6 p.m.", "Saturday 9–10 a.m."],
   ["Algebra 2", "Tuesday 6–7 p.m.", "Saturday 10–11 a.m."],
   ["Geometry", "Wednesday 5–6 p.m.", "Sunday 5–6 p.m."],
+  ["SAT Math", "Wednesday 6–7 p.m.", "Sunday 6–7 p.m."],
 ];
 // Reject environment labels without matching actual dashboard preview features.
 const PREVIEW_WORDS = /this preview|development preview|disabled in preview|preview\. availability|sample (times|availability)|availability is simulated|\b(is|are) disabled\b/i;
@@ -71,12 +71,17 @@ frame.onload = async () => {
     [...row.querySelectorAll("h3, span")].filter(shown).map(el => el.textContent.trim()));
   r.zone = d.querySelector(".schedule-head").innerText;
   r.nav = [...d.querySelectorAll("nav a:not(.signin)")].map((t) => t.textContent.trim());
-  r.directCall = [...d.querySelectorAll('nav .call-link,.hero .btn[data-api-path]')].map(a=>a.dataset.apiPath);
+  r.directCall = [...d.querySelectorAll('nav .call-link,.hero .btn[data-api-path="/call/maggie"]')].map(a=>a.dataset.apiPath);
   r.signin = d.querySelector('nav .signin')?.textContent.trim();
   r.brand = d.querySelector(".brand")?.dataset.go ?? null;
   r.panels = [...d.querySelectorAll("[data-panel]")].map((p) => p.dataset.panel);
   r.goTargets = [...new Set([...d.querySelectorAll("[data-go],nav [data-tab]")].map((b) => b.dataset.go || b.dataset.tab))];
   r.links = [...d.querySelectorAll("a[data-api-path]")].map((a) => ({ path: a.dataset.apiPath, href: a.href, text: a.textContent.trim(), shown: shown(a) }));
+  $("payment-options").click();
+  const dialog = $("payment-choices");
+  r.payment = dialog.open && dialog.innerText.includes("$110 per week") &&
+    [...dialog.querySelectorAll("a")].filter(shown).map(a=>a.dataset.apiPath).join() === "/office-hours,/office-hours/one-time";
+  dialog.close();
   r.urls = [];
   for (const el of d.querySelectorAll("[href],[src],[action]")) for (const a of ["href", "src", "action"]) if (el.hasAttribute(a)) r.urls.push(el[a] || el.getAttribute(a));
   r.forms = {};
@@ -171,7 +176,8 @@ try {
 		if (!r.offer.includes("$100 a week") || !r.offer.includes("$50 a week") || !/free 15-minute (?:video )?call/i.test(r.offer))
 			where("weekly rates or free call missing");
 		if (!r.zone.includes("Eastern") || JSON.stringify(r.schedule) !== JSON.stringify(SCHEDULE))
-			where("weekly schedule differs from the three office-hours subjects");
+			where("weekly schedule differs from the four office-hours subjects");
+		if (!r.payment) where("payment comparison missing either offer");
 		if (!r.keyboard) where("availability control is not keyboard operable");
 		if (r.brand !== "book") where("the logo does not lead to the home page");
 		for (const target of r.goTargets) if (!r.panels.includes(target)) where(`a button opens "${target}", which is not a page`);

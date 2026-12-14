@@ -143,11 +143,19 @@ if (!onLiveSite()) {
 			$("tj-doneCard").hidden = false;
 			$("tj-doneCard").focus();
 			$("tj-copyFallback").hidden = ok;
+			$("tj-retry").hidden = ok;
+			$("tj-doneMsg").textContent = ok ? "Application received" : "Your application could not be sent";
 			if (!ok) {
 				$("tj-doneMsg").textContent = "Your application could not be sent";
 				$("tj-copyText").value = Object.entries(x).filter(([k, v]) => v).map(([k, v]) => k + ": " + v).join("\n");
 			}
 			$("tj-doneCard").scrollIntoView({behavior: "smooth"});
+		});
+		$("tj-retry").addEventListener("click", () => {
+			$("tj-doneCard").hidden = true;
+			form.hidden = false;
+			document.querySelector(".hiring").hidden = false;
+			$("tj-submitBtn").focus();
 		});
 		$("tj-copyBtn").addEventListener("click", async () => {
 			try {
