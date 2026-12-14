@@ -10,3 +10,5 @@ legacy/
 main1.html
 tests/
 .gitignore
+
+CODING_STANDARD.md
