@@ -29,6 +29,5 @@ us and the footer. Paid registration stays with staff during the call.
 SAT enrollment is on hold until course dates and billing are approved.
 Use the API’s /policies page for the terms families see before payment.
 
-The older dashboard demo and private lesson page are archived under
-legacy/, excluded from static publishing. Old #call links lead to the
-calendar and #try returns home. Keep the paired API dev release in sync.
+Old #call links lead to the calendar and #try returns home. Keep the paired
+API dev release in sync.

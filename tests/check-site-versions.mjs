@@ -35,9 +35,8 @@ const ADDRESSES = [
 ];
 // Booking links a parent must be able to see on each version. "Book a call" is the one booking button.
 const VISIBLE_PATHS = ["/call/maggie", "/app"];
-// Links the website must not show: one-on-one lesson booking is saved for later
-// (legacy/one-on-one-booking.html), and Maggie shares the office hours signup
-// links herself after the intro call.
+// Maggie shares office hours signup after the intro call. Private lessons
+// are outside the public signup flow.
 const HIDDEN_PATHS = /^\/(book|office-hours)(\/|$)/;
 const NAV = ["Home", "Book a call", "About us"];
 // Reject environment labels without matching actual dashboard preview features.
