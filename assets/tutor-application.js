@@ -1,8 +1,8 @@
-  /* On previews the forms stay switched off, so nothing can be sent. */
+  /* Allow local interaction while blocking both clicks and keyboard submissions. */
   if (!onLiveSite()) {
     for (const id of ["tj-apply", "callForm"]) {
       const form = document.getElementById(id);
-      form.inert = true;
+      form.querySelector('button[type="submit"]').disabled = true;
       form.addEventListener("submit", event => {
         event.preventDefault();
         event.stopImmediatePropagation();

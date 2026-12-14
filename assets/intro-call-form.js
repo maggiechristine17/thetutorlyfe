@@ -13,7 +13,7 @@
     }
     btn.disabled = false; btn.textContent = "Request my free intro call";
     $("callForm").hidden = true; $("callDone").hidden = false; $("callCopy").hidden = ok;
-    if (!ok){ $("callDoneH").textContent = "Almost there, one more step."; $("callDoneP").textContent = "This couldn't send automatically from this preview. Please copy your answers below and email them to us.";
+    if (!ok){ $("callDoneH").textContent = "We couldn't send your request."; $("callDoneP").textContent = "Copy your answers below and email them to hello@thetutorlyfe.com.";
       $("callText").value = "Intro call request\n" + Object.entries(x).filter(([, v]) => v).map(([k, v]) => k + ": " + v).join("\n"); }
   });
 })();

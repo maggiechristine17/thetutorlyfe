@@ -33,10 +33,7 @@ const ADDRESSES = [
   ["localhost", "preview", "local copy"],
 ];
 // Booking links a parent must be able to see on each version. "Book a call" is the one booking button.
-const VISIBLE_PATHS = {
-  live: ["/call/maggie", "/app"],
-  preview: ["/call/maggie"],
-};
+const VISIBLE_PATHS = ["/call/maggie", "/app"];
 // Links the website must not show: one-on-one lesson booking is saved for later
 // (legacy/one-on-one-booking.html), and Maggie shares the office hours signup
 // links herself after the intro call.
@@ -47,8 +44,8 @@ const SCHEDULE = [
   ["Algebra 2", "Tuesday 6–7 p.m.", "Saturday 10–11 a.m."],
   ["Geometry", "Wednesday 5–6 p.m.", "Sunday 5–6 p.m."],
 ];
-// Preview-site wording that must never reach the live version or a crawler.
-const PREVIEW_WORDS = /this preview|Preview\. Availability|Preview (tutoring|office hours|weekly signup|individual weeks|an intro call|a free intro call|a tutoring session)|sample times|sample availability|\b(is|are) disabled\b/i;
+// Reject environment labels without matching actual dashboard preview features.
+const PREVIEW_WORDS = /this preview|development preview|disabled in preview|preview\. availability|sample (times|availability)|availability is simulated|\b(is|are) disabled\b/i;
 const BOOKING_SERVER = /api\.thetutorlyfe\.com|thetutorlyfe\.jacobdanderson\.net|(buy|checkout)\.stripe\.com/;
 
 // Loads the real page in a frame at the same address, reads it the way a
@@ -82,13 +79,14 @@ frame.onload = async () => {
   r.links = [...d.querySelectorAll("a[data-api-path]")].map((a) => ({ path: a.dataset.apiPath, href: a.href, text: a.textContent.trim(), shown: shown(a) }));
   r.urls = [];
   for (const el of d.querySelectorAll("[href],[src],[action]")) for (const a of ["href", "src", "action"]) if (el.hasAttribute(a)) r.urls.push(el[a] || el.getAttribute(a));
-  r.previewText = [...d.querySelectorAll("[data-preview-text]")].map((el) => ({ want: el.dataset.previewText, got: el.textContent, hidden: el.hidden }));
-  r.liveOnly = [...d.querySelectorAll("[data-live-only]")].map((el) => ({ what: el.id || el.textContent.trim().slice(0, 40), shown: shown(el), hidden: el.hidden, inert: el.inert }));
   r.forms = {};
-  for (const id of ["tj-apply", "callForm"]) r.forms[id] = { shown: shown($(id)), inert: $(id).inert };
-
-  // Send both forms. On previews, first undo the hiding, to prove a revealed form still sends nothing.
-  for (const id of ["tj-apply", "callForm"]) { const f = $(id); f.removeAttribute("data-live-only"); f.hidden = false; f.inert = false; }
+  for (const id of ["tj-apply", "callForm"]) {
+    const form = $(id), submit = form.querySelector('button[type="submit"]');
+    r.forms[id] = { shown: shown(form), disabled: submit.disabled, label: submit.textContent };
+    // Force both forms open and enable their buttons to exercise the separate submit guard.
+    form.hidden = false;
+    submit.disabled = false;
+  }
   $("tj-name").value = "Test Tutor"; $("tj-email").value = "tutor@example.invalid";
   d.querySelector("#tj-subjChips .chip").click();
   const cell = d.querySelector("#tj-grid .c"); cell.scrollIntoView({ block: "center" });
@@ -130,7 +128,7 @@ const page = readFileSync(join(ROOT, "index.html"), "utf8");
 const rawText = page.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]*>/g, " ");
 if (/<meta[^>]+name=["']?robots/i.test(page)) fail("index.html has a robots meta tag; the live page must stay indexable");
 const rawPreview = rawText.match(PREVIEW_WORDS);
-if (rawPreview) fail(`index.html shows preview wording ("${rawPreview[0]}") to crawlers; put it in data-preview-text`);
+if (rawPreview) fail(`index.html shows preview wording ("${rawPreview[0]}") to crawlers`);
 console.log(`Crawler without scripts, every address: live wording, no noindex tag, no booking-server URLs.${failures.length ? " FAILED" : ""}\n`);
 
 // 3. Cloudflare answers an address that isn't a file with 404.html, which leads back home.
@@ -164,7 +162,7 @@ try {
     if (!live && !r.robots.includes("noindex")) where("preview page is not marked noindex");
 
     for (const link of r.links) if (link.href !== api + link.path) where(`"${link.text}" goes to ${link.href}, expected ${api}${link.path}`);
-    for (const path of VISIBLE_PATHS[version]) if (!r.links.some((link) => link.path === path && link.shown)) where(`no visible ${path} link`);
+    for (const path of VISIBLE_PATHS) if (!r.links.some((link) => link.path === path && link.shown)) where(`no visible ${path} link`);
     for (const link of r.links) if (HIDDEN_PATHS.test(link.path)) where(`"${link.text}" links to ${link.path}, which the website doesn't offer`);
     if (r.nav.join(" · ") !== NAV.join(" · ")) where(`top menu is "${r.nav.join(" · ")}", expected "${NAV.join(" · ")}"`);
     if (r.signin !== "Sign in" || r.directCall.join() !== "/call/maggie,/call/maggie") where("shared sign-in or direct calendar link missing");
@@ -176,30 +174,19 @@ try {
     if (!r.keyboard) where("availability control is not keyboard operable");
     if (r.brand !== "book") where("the logo does not lead to the home page");
     for (const target of r.goTargets) if (!r.panels.includes(target)) where(`a button opens "${target}", which is not a page`);
-    if (!live && r.links.some((link) => link.path === "/app" && link.shown)) where("sign-in link is visible");
     const other = live ? new URL(PREVIEW_API).host : new URL(LIVE_API).host;
     for (const url of r.urls) if (url.includes(other)) where(`page links to ${url}`);
     if (r.formsApi !== api + "/forms") where(`forms would post to ${r.formsApi}`);
 
     const words = r.text.match(PREVIEW_WORDS);
-    if (live && words) where(`shows preview wording "${words[0]}"`);
-    if (!live && !r.text.includes("Preview. Availability is simulated")) where("preview notice is not shown");
-    for (const el of r.previewText) {
-      if (!live && (el.got !== el.want || el.hidden)) where(`preview text "${el.want}" not shown (got "${el.got}")`);
-      if (live && el.got === el.want && el.want) where(`live page shows preview text "${el.want}"`);
-    }
-    for (const el of r.liveOnly) {
-      if (live && (el.hidden || el.inert)) where(`live-only "${el.what}" is switched off`);
-      if (!live && (el.shown || !el.inert)) where(`live-only "${el.what}" is still usable`);
-    }
-
-    if (live) {
-      if (!r.forms["tj-apply"].shown || r.forms["tj-apply"].inert) where("tutor application is not available");
-      if (!r.applyReachesForm) where("Apply now does not bring up the application form");
-      if (r.forms.callForm.shown) where("intro-call request form is shown; main keeps it hidden behind the booking page");
-    } else {
-      if (r.forms["tj-apply"].shown || !r.forms["tj-apply"].inert || r.forms.callForm.shown || !r.forms.callForm.inert) where("a form is usable");
-      if (r.applyShown) where("Apply now is shown");
+    if (words) where(`shows preview wording "${words[0]}"`);
+    if (r.text !== results[0].text) where("visible copy differs from the production host");
+    if (!r.applyShown || !r.applyReachesForm || !r.forms["tj-apply"].shown) where("Apply now does not reach the tutor application");
+    if (r.forms.callForm.shown) where("legacy call request form is visible");
+    if (r.forms["tj-apply"].label !== "Submit application" || r.forms.callForm.label !== "Request my free intro call")
+      where("unexpected submission labels");
+    for (const [id, form] of Object.entries(r.forms)) {
+      if (form.disabled !== !live) where(`${id} submit button has the wrong state`);
     }
     if (!r.tutorFormReady) where("test could not fill in the tutor application");
 
