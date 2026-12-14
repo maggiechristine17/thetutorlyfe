@@ -27,22 +27,39 @@
     <div class="hero">
       <div>
         <h1>High school math in <em>small groups</em></h1>
-        <p class="lead">Bring questions from class to live online office hours. Each subject meets twice a week.</p>
+        <p class="lead">Bring a problem from class and work through it with a tutor. Each subject meets twice a week online.</p>
         <p class="rate"><strong>$100 a week</strong> for one subject<br>$50 a week for each additional subject</p>
-        <p class="calltext">Start with a free 15-minute call with Maggie.</p>
-        <a class="btn" href="#call" data-api-path="/call/maggie">Book a call</a>
+        <p class="calltext" id="intro-details">Free 15-minute video call with Maggie</p>
+        <a class="btn" href="#call" data-api-path="/call/maggie" aria-describedby="intro-details">Book a call</a>
       </div>
       <figure class="photo">
-        <img src="img/maggie.jpg" alt="Maggie">
+        <img src="img/maggie.jpg" alt="">
         <figcaption><strong>Maggie</strong><br>Founder and licensed math teacher</figcaption>
       </figure>
     </div>
-    <div class="center"><h2>Weekly schedule</h2><p class="muted">All times Eastern</p></div>
-    <div class="steps schedule">
-      <div class="step"><h3>Algebra 1</h3><p class="when">Tuesday 5–6 p.m.<br>Saturday 9–10 a.m.</p><p>Equations, linear functions, exponents and quadratics</p></div>
-      <div class="step"><h3>Algebra 2</h3><p class="when">Tuesday 6–7 p.m.<br>Saturday 10–11 a.m.</p><p>Statistics, polynomials, logarithms and trigonometry</p></div>
-      <div class="step"><h3>Geometry</h3><p class="when">Wednesday 5–6 p.m.<br>Sunday 5–6 p.m.</p><p>Transformations, proofs, right triangles and circles</p></div>
-    </div>
+    <section class="schedule" aria-labelledby="schedule-title">
+      <div class="schedule-head">
+        <h2 id="schedule-title">Weekly schedule</h2>
+        <span>Eastern time</span>
+      </div>
+      <ul>
+        <li>
+          <div><h3>Algebra 1</h3><p>Equations, linear functions, exponents and quadratics</p></div>
+          <span>Tuesday <b>5–6 p.m.</b></span>
+          <span>Saturday <b>9–10 a.m.</b></span>
+        </li>
+        <li>
+          <div><h3>Algebra 2</h3><p>Statistics, polynomials, logarithms and trigonometry</p></div>
+          <span>Tuesday <b>6–7 p.m.</b></span>
+          <span>Saturday <b>10–11 a.m.</b></span>
+        </li>
+        <li>
+          <div><h3>Geometry</h3><p>Transformations, proofs, right triangles and circles</p></div>
+          <span>Wednesday <b>5–6 p.m.</b></span>
+          <span>Sunday <b>5–6 p.m.</b></span>
+        </li>
+      </ul>
+    </section>
     <p class="center"><a href="#about" data-go="about">Meet Maggie and Joe →</a></p>
   </section>
 
@@ -54,13 +71,13 @@
       <div>
         <span class="pill">📐 Math · Reading · Special Education</span>
         <h2 style="margin-top:10px">Maggie</h2>
-        <p>I'm a licensed teacher with a Master's degree in Special Education, based in Lawrenceville, Georgia, just outside Atlanta. I started The Tutor Lyfe because every student deserves support that's patient, personal, and genuinely encouraging.</p>
+        <p>I'm based in Lawrenceville, Georgia, just outside Atlanta. I started The Tutor Lyfe because every student deserves support that's patient, personal, and genuinely encouraging.</p>
         <ul class="checks">
           <li>Master's degree in Special Education</li>
           <li>Georgia teaching licenses in Special Education and Mathematics</li>
           <li>Also teaches reading and literacy</li>
         </ul>
-        <p style="margin-top:12px"><a class="btn" href="#call" data-api-path="/call/maggie">Book a call</a></p>
+        <p style="margin-top:12px"><a class="btn" href="#call" data-api-path="/call/maggie">Book a call with Maggie</a></p>
       </div>
     </div></div>
     <div class="card"><div class="profile">
@@ -76,13 +93,12 @@
           <li>Fluent Spanish, with two years fully immersed abroad</li>
 
         </ul>
-        <h3 style="margin-top:16px">Teaching background</h3>
+        <details class="teaching-background"><summary>Teaching background</summary>
         <div class="tags"><span>SAT Math</span><span>ACT Math</span><span>Algebra 1</span><span>Algebra 2</span><span>Geometry</span><span>Trigonometry</span><span>Precalculus</span><span>Calculus</span><span>Differential Equations</span><span>Physics</span><span>Chemistry</span><span>Mechanical Engineering</span><span>Elementary Math</span><span>Spanish</span></div>
-        <p class="muted" style="font-size:14px">Also teaches ASVAB, French, GED, Grammar, Prealgebra, Proofreading, Reading and Vocabulary.</p>
+        <p class="muted" style="font-size:14px">Also teaches ASVAB, French, GED, Grammar, Prealgebra, Proofreading, Reading and Vocabulary.</p></details>
         <p class="script" style="font-size:26px;margin-top:10px">"Sometimes a five minute chat can prevent an hour of unproductive struggle."</p>
       </div>
     </div></div>
-    <p class="center muted" style="margin-top:18px">Want to teach with us? <a href="#join" data-go="join">Tutor with us</a></p>
   </section>
 
   <!-- Keep the original fallback form inactive and available for recovery. -->
@@ -145,11 +161,19 @@
     <label class="f">Experience with students with ADHD, executive-function, or special-education needs?</label>
     <div class="chips" id="tj-ldChips"></div>
 
-    <label class="f">When are you available to tutor? <span class="req">*</span></label>
-    <p class="muted" style="font-size:14px;margin:0">Eastern time · Select individual hours or drag across the grid.</p>
-    <div class="gridwrap" tabindex="0" role="region" aria-label="Weekly availability"><div class="grid" id="tj-grid"></div></div>
-    <div class="gridtools"><button type="button" class="btn ghost" id="tj-clearGrid">Clear all</button><span class="muted" style="font-size:14px" id="tj-slotCount">0 hours selected</span></div>
-    <div class="summary" id="tj-availSummary"></div>
+    <fieldset class="availability">
+      <legend>Weekly availability <span class="req">*</span></legend>
+      <p class="muted">Eastern time</p>
+      <div class="availability-fields">
+        <label>Day<select id="tj-day"></select></label>
+        <label>From<select id="tj-from"></select></label>
+        <label>To<select id="tj-to"></select></label>
+      </div>
+      <button type="button" class="btn ghost" id="tj-addHours">Add time</button>
+      <p class="err" id="tj-availError" role="alert" hidden></p>
+      <ul id="tj-times" aria-label="Selected times"></ul>
+      <p id="tj-slotCount" class="muted" role="status"></p>
+    </fieldset>
 
     <div class="row">
       <div><label class="f" for="tj-rate">Desired pay per hour (optional)</label><input type="text" id="tj-rate" placeholder="e.g. $30/hr"></div>

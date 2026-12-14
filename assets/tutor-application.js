@@ -25,33 +25,52 @@
   chips($('tj-gradeChips'), ["Elementary (K–5)","Middle (6–8)","High school (9–12)","College","Adult / test prep"]);
   chips($('tj-ldChips'), ["Yes, a lot","Some","Not yet"], true);
 
-  /* availability grid */
-  const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], FULL=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], START=7, HOURS=14;
-  const avail=DAYS.map(()=>new Array(HOURS).fill(false)), grid=$('tj-grid'), cells=[];
-  const fh=h=>(h%12||12)+(h<12?"am":"pm");
-  grid.appendChild(document.createElement('div'));
-  DAYS.forEach(d=>{const h=document.createElement('div');h.className='hd';h.textContent=d;grid.appendChild(h);});
-  for(let r=0;r<HOURS;r++){const t=document.createElement('div');t.className='tm';t.textContent=fh(START+r);grid.appendChild(t);
-    for(let d=0;d<7;d++){const c=document.createElement('button');c.type='button';c.className='c';
-      c.setAttribute('aria-label',FULL[d]+' '+fh(START+r)+' to '+fh(START+r+1)+' Eastern');
-      c.setAttribute('aria-pressed','false');c.dataset.d=d;c.dataset.r=r;grid.appendChild(c);cells.push(c);}}
-  let painting=false,val=true;
-  const set=(c,v)=>{const d=+c.dataset.d,r=+c.dataset.r;if(avail[d][r]===v)return;avail[d][r]=v;c.classList.toggle('on',v);c.setAttribute('aria-pressed',String(v));};
-  grid.addEventListener('click',e=>{
-    if(e.detail===0 && e.target.matches('.c')){
-      const c=e.target;
-      set(c,!avail[+c.dataset.d][+c.dataset.r]);upd();
+  const days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+  const startHour=7, count=14;
+  const hours=days.map(()=>Array(count).fill(false));
+  const day=$('tj-day'), from=$('tj-from'), to=$('tj-to'), rangeError=$('tj-availError');
+  const formatHour=h=>(h%12||12)+(h<12?"am":"pm");
+  days.forEach((name,i)=>day.add(new Option(name,i)));
+  for(let h=0;h<count;h++){
+    from.add(new Option(formatHour(startHour+h),h));
+    to.add(new Option(formatHour(startHour+h+1),h+1));
+  }
+  function ranges(selected){
+    const result=[];
+    for(let h=0;h<count;h++){
+      if(!selected[h])continue;
+      const first=h;
+      while(selected[h+1])h++;
+      result.push(formatHour(startHour+first)+"–"+formatHour(startHour+h+1));
     }
+    return result;
+  }
+  function availability(){
+    return hours.map((selected,i)=>selected.some(Boolean)?days[i]+": "+ranges(selected).join(", "):"").filter(Boolean);
+  }
+  function renderHours(){
+    const list=$('tj-times');
+    list.replaceChildren();rangeError.hidden=true;
+    const selected=hours.flat().filter(Boolean).length;
+    $('tj-slotCount').textContent=selected?selected+" hour"+(selected===1?"":"s")+" selected":"";
+    hours.forEach((row,i)=>{
+      if(!row.some(Boolean))return;
+      const item=document.createElement('li'), remove=document.createElement('button');
+      item.append(days[i]+": "+ranges(row).join(", "));
+      remove.type='button';remove.className='chip';remove.textContent="Clear";
+      remove.setAttribute('aria-label',"Clear "+days[i]+" availability");
+      remove.onclick=()=>{row.fill(false);renderHours();day.focus();};
+      item.append(remove);list.append(item);
+    });
+  }
+  $('tj-addHours').addEventListener('click',()=>{
+    if(+from.value>=+to.value){
+      rangeError.textContent="Choose an end time after the start time.";
+      rangeError.hidden=false;to.focus();return;
+    }
+    hours[+day.value].fill(true,+from.value,+to.value);
+    renderHours();
   });
-  const at=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.classList&&el.classList.contains('c')&&grid.contains(el)?el:null;};
-  grid.addEventListener('pointerdown',e=>{const c=at(e.clientX,e.clientY);if(!c)return;e.preventDefault();painting=true;val=!avail[+c.dataset.d][+c.dataset.r];set(c,val);try{grid.setPointerCapture(e.pointerId);}catch(_){}});
-  grid.addEventListener('pointermove',e=>{if(!painting)return;const c=at(e.clientX,e.clientY);if(c)set(c,val);});
-  const stop=()=>{if(painting){painting=false;upd();}};
-  grid.addEventListener('pointerup',stop);grid.addEventListener('pointercancel',stop);window.addEventListener('pointerup',stop);
-  $('tj-clearGrid').addEventListener('click',()=>{cells.forEach(c=>set(c,false));upd();});
-  const ranges=a=>{const o=[];let s=null;for(let r=0;r<=HOURS;r++){if(r<HOURS&&a[r]){if(s===null)s=r;}else if(s!==null){o.push(fh(START+s)+"–"+fh(START+r));s=null;}}return o;};
-  const availText=()=>avail.map((d,i)=>{const r=ranges(d);return r.length?FULL[i]+": "+r.join(", "):null;}).filter(Boolean).join("\n");
-  function upd(){const n=avail.flat().filter(Boolean).length;$('tj-slotCount').textContent=n+" hour"+(n===1?"":"s")+" selected";$('tj-availSummary').textContent=availText();}
 
   /* submit */
   const form=$('tj-apply');
@@ -60,15 +79,16 @@
     const x={ name:$('tj-name').value.trim(), email:$('tj-email').value.trim(), phone:$('tj-phone').value.trim(), location:$('tj-location').value.trim(),
       subjects:[...picked($('tj-subjChips')),$('tj-subjOther').value.trim()].filter(Boolean).join(", "), grades:picked($('tj-gradeChips')).join(", "),
       credentials:$('tj-credentials').value.trim(), experience:$('tj-experience').value, learning_differences:picked($('tj-ldChips')).join(", "),
-      availability:availText()||"", rate:$('tj-rate').value.trim(), link:$('tj-link').value.trim(), why:$('tj-why').value.trim(), ai:$('tj-ai').value.trim() };
+      availability:availability().join("\n"), rate:$('tj-rate').value.trim(), link:$('tj-link').value.trim(), why:$('tj-why').value.trim(), ai:$('tj-ai').value.trim() };
     let err=null;
     if(!x.name) err="Please add your name."; else if(!/^\S+@\S+\.\S+$/.test(x.email)) err="Please add a valid email.";
-    else if(!x.subjects) err="Please choose at least one subject."; else if(!x.availability) err="Please mark at least one time you're available.";
+    else if(!x.subjects) err="Please choose at least one subject."; else if(!x.availability) err="Add at least one time you can tutor.";
     $('tj-formErr').hidden=!err; $('tj-formErr').textContent=err||""; for (const field of form.querySelectorAll('[aria-invalid]')) {
       field.removeAttribute('aria-invalid');field.removeAttribute('aria-describedby');
     }
     if(err){
-      const target=!x.name?$('tj-name'):!/^\S+@\S+\.\S+$/.test(x.email)?$('tj-email'):!x.subjects?$('tj-subjChips').querySelector('button'):cells[0];
+      const target=!x.name?$('tj-name'):!/^\S+@\S+\.\S+$/.test(x.email)?$('tj-email'):!x.subjects?$('tj-subjChips').querySelector('button'):day;
+      (target.closest('.availability-fields,.chips')||target).after($('tj-formErr'));
       target.setAttribute('aria-invalid','true');target.setAttribute('aria-describedby','tj-formErr');
       target.focus();return;
     }
