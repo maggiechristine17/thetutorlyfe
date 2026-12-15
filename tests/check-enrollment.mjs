@@ -5,6 +5,11 @@ import { pathToFileURL } from "node:url";
 const offers = new Map([["/office-hours", ["weekly", 100]], ["/office-hours/one-time", ["once", 110]]]);
 
 export function checkEnrollment(path, html) {
+	if (path === "/policies") {
+		assert.match(html, /<h2>Renewals and cancellations<\/h2>/, "Missing renewal terms");
+		assert.match(html, /<h2>Privacy<\/h2>/, "Missing privacy information");
+		return;
+	}
 	if (path === "/office-hours/options") {
 		for (const [link, [, amount]] of offers) {
 			assert.ok(html.includes('href="' + link + '"') && html.includes("$" + amount + " per week"), "Missing payment option " + link);
@@ -22,7 +27,7 @@ export function checkEnrollment(path, html) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-	await Promise.all(["/office-hours/options", ...offers.keys()].map(async path => {
+	await Promise.all(["/office-hours/options", ...offers.keys(), "/policies"].map(async path => {
 		try {
 			const response = await fetch("https://api.thetutorlyfe.com" + path, {redirect: "error", signal: AbortSignal.timeout(15000)});
 			assert.equal(response.status, 200);

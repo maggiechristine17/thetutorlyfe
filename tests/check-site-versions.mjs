@@ -70,6 +70,10 @@ frame.onload = async () => {
   if (r.applyShown) { apply.click(); await sleep(400); r.applyReachesForm = !d.querySelector('[data-panel="join"]').hidden && shown($("tj-apply")); }
 
   for (const panel of d.querySelectorAll("[data-panel]")) panel.hidden = false;
+  const firstClass = d.querySelector(".schedule li");
+  const line = selector => firstClass.querySelector(selector).getBoundingClientRect().top;
+  r.mobileSchedule = line("h3") < line("span") && line("span") < line("p") &&
+    d.querySelector(".schedule-head a").getBoundingClientRect().top >= d.querySelector(".schedule ul").getBoundingClientRect().bottom;
   const mobilePay = $("schedule-payments");
   r.mobileActions = shown(mobilePay) && shown(d.querySelector('.schedule-actions [data-api-path="/call/maggie"]'));
   mobilePay.focus();
@@ -196,6 +200,9 @@ for (const file of tracked) {
 
 // 2. Crawlers that don't run scripts get the same file at every address. It must be the live page.
 const page = readFileSync(join(ROOT, "index.html"), "utf8");
+const policy = readFileSync(join(ROOT, "policies.html"), "utf8");
+if (!page.includes('href="policies.html"') || !policy.includes("Renewals and cancellations") || !policy.includes("<h2>Privacy</h2>"))
+	fail("The homepage must link to a policy page with cancellation and privacy information");
 const rawText = page.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]*>/g, " ");
 if (/<meta[^>]+name=["']?robots/i.test(page)) fail("index.html has a robots meta tag; the live page must stay indexable");
 const rawPreview = rawText.match(PREVIEW_WORDS);
@@ -242,6 +249,7 @@ try {
 			where("weekly rates or free call missing");
 		if (!r.zone.includes("Eastern") || JSON.stringify(r.schedule) !== JSON.stringify(SCHEDULE))
 			where("weekly schedule differs from the four office-hours subjects");
+		if (!r.mobileSchedule) where("class times should precede topics and tutor profiles on phones");
 		if (!r.focusVisible) where("the header hides the focused payment link");
 		if (!r.reflow) where("large text clips a payment control");
 		if (!r.paymentLink) where("the payment link must open the same comparison in a new tab");
@@ -275,6 +283,8 @@ try {
 		if (live) {
 			const kinds = posts.map((q) => `${q.host}:${new URLSearchParams(q.body).get("form-name")}`).sort().join(" ");
 			if (kinds !== `${API_HOSTS[0]}:intro-call ${API_HOSTS[0]}:tutor-application`) where(`form submissions reached ${kinds || "nothing"}`);
+			if (!posts.some(q => new URLSearchParams(q.body).get("availability") === "Sunday: 4pm–5pm ET"))
+				where("tutor availability is missing the Eastern time label");
 			if (!r.tutorForm.sent || !r.callForm.sent) where("a form did not confirm its submission");
 		} else {
 			if (sent.length) where(`contacted ${sent.map((q) => `${q.method} ${q.host}${q.path}`).join(", ")}`);

@@ -118,7 +118,7 @@ if (!onLiveSite()) {
 				name: $("tj-name").value.trim(), email: $("tj-email").value.trim(), phone: $("tj-phone").value.trim(), location: $("tj-location").value.trim(),
 				subjects: [...picked($("tj-subjChips")), $("tj-subjOther").value.trim()].filter(Boolean).join(", "), grades: picked($("tj-gradeChips")).join(", "),
 				credentials: $("tj-credentials").value.trim(), experience: $("tj-experience").value, learning_differences: picked($("tj-ldChips")).join(", "),
-				availability: availability().join("\n"), rate: $("tj-rate").value.trim(), link: $("tj-link").value.trim(), why: $("tj-why").value.trim(), ai: $("tj-ai").value.trim(),
+				availability: availability().map(day => day + " ET").join("\n"), rate: $("tj-rate").value.trim(), link: $("tj-link").value.trim(), why: $("tj-why").value.trim(), ai: $("tj-ai").value.trim(),
 			};
 			let err = null;
 			if (!x.name) err = "Please add your name."; else if (!/^\S+@\S+\.\S+$/.test(x.email)) err = "Please add a valid email.";

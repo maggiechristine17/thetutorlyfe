@@ -31,7 +31,7 @@ Maggie can copy either offer on a call. SAT Math runs weekly like the other subj
 Before publishing this homepage, release the matching API through the owner's
 production process and run `node tests/check-enrollment.mjs` against the public API.
 Verify both purchases, the class calendar and renewal in a separate Stripe test
-environment. The public check only reads the forms. A generic success response
+environment. The public check only reads the enrollment and policy pages. A generic success response
 does not establish that either checkout works.
 
 Old #call links lead to the calendar and #try returns home. Keep the paired
