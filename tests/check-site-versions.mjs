@@ -20,13 +20,14 @@ const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const LIVE_API = "https://api.thetutorlyfe.com";
 const PREVIEW_API = "https://api.thetutorlyfe.jacobdanderson.net";
 const API_HOSTS = [new URL(LIVE_API).host, new URL(PREVIEW_API).host];
+const PRIVATE_HOST = "thetutorlyfe.jacobdanderson.net";
 const SWITCH = "assets/site-version.js";
 
 // The requirement: only the two live addresses get the live version.
 const ADDRESSES = [
 	["thetutorlyfe.com", "live", "live"],
 	["www.thetutorlyfe.com", "live", "live"],
-	["thetutorlyfe.jacobdanderson.net", "preview", "internal preview"],
+	[PRIVATE_HOST, "preview", "internal preview"],
 	["square-feather-ec59.tutorlyfe.workers.dev", "preview", "Cloudflare preview"],
 	["dev.thetutorlyfe.pages.dev", "preview", "Pages preview"],
 	["staging.thetutorlyfe.com", "preview", "other subdomain"],
@@ -216,7 +217,15 @@ frame.onload = async () => {
   $("cName").value = "Test Parent"; $("cEmail").value = "parent@example.invalid";
   $("callForm").requestSubmit();
   for (let i = 0; i < 40 && ($("tj-doneCard").hidden || $("callDone").hidden); i++) await sleep(100);
-  r.tutorForm = { done: !$("tj-doneCard").hidden, sent: $("tj-copyFallback").hidden && !$("tj-doneCard").hidden };
+  const confirmed = () => !$("tj-doneCard").hidden && $("tj-doneMsg").textContent === "Application received" && $("tj-retry").hidden;
+  if (!$("tj-retry").hidden && !$("tj-doneCard").hidden) {
+    r.failedSafely = $("tj-doneMsg").textContent === "Your application could not be sent" && $("tj-copyFallback").hidden;
+    $("tj-retry").click();
+    r.keptAnswers = $("tj-name").value === "Test Tutor" && $("tj-email").value === "tutor@example.invalid";
+    $("tj-apply").requestSubmit();
+    for (let i = 0; i < 40 && $("tj-doneCard").hidden; i++) await sleep(100);
+  }
+  r.tutorForm = { done: !$("tj-doneCard").hidden, sent: confirmed() && $("tj-copyFallback").hidden };
   r.callForm = { done: !$("callDone").hidden, sent: $("callCopy").hidden && !$("callDone").hidden };
   document.getElementById("out").textContent = encodeURIComponent(JSON.stringify(r));
 };
@@ -257,14 +266,15 @@ if (!existsSync(join(ROOT, "404.html")) || !/href="\/"/.test(readFileSync(join(R
 const chrome = findChrome();
 const work = mkdtempSync(join(tmpdir(), "tutorlyfe-site-"));
 const requests = [];
+let captureFixture = false;
+let server;
 try {
 	execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj", "/CN=localhost",
 		"-keyout", join(work, "key.pem"), "-out", join(work, "cert.pem")], {stdio: "ignore"});
-	const server = createServer({key: readFileSync(join(work, "key.pem")), cert: readFileSync(join(work, "cert.pem"))}, serve);
+	server = createServer({key: readFileSync(join(work, "key.pem")), cert: readFileSync(join(work, "cert.pem"))}, serve);
 	await new Promise((done) => server.listen(0, "127.0.0.1", done));
 	const port = server.address().port;
 	const results = await Promise.all(ADDRESSES.map(([host]) => render(host, port)));
-	server.close();
 
 	console.log(`${"Address".padEnd(42)} ${"Version".padEnd(8)} ${"Booking links → server".padEnd(42)} ${"Forms sent".padEnd(28)} Search`);
 	ADDRESSES.forEach(([host, version, label], i) => {
@@ -338,7 +348,24 @@ try {
 		const forms = live ? `${posts.length}/2 to ${API_HOSTS[0]}` : "0 (blocked)";
 		console.log(`${host.padEnd(42)} ${version.padEnd(8)} ${`${r.links.length} → ${servers}`.padEnd(42)} ${forms.padEnd(28)} ${live ? "indexable" : "noindex"}`);
 	});
+
+	// Supplying the same marker to another host must not make it writable.
+	requests.length = 0;
+	captureFixture = true;
+	const [privateSite, other] = await Promise.all([PRIVATE_HOST, "staging.thetutorlyfe.com"].map(host => render(host, port)));
+	if (privateSite.error || other.error) fail(privateSite.error || other.error);
+	else {
+		if (privateSite.hasNotice || privateSite.forms["tj-apply"].disabled || !privateSite.tutorForm.sent ||
+			!privateSite.failedSafely || !privateSite.keptAnswers || !privateSite.robots.includes("noindex") || privateSite.site !== "preview")
+			fail("Private applications must recover from expired access and confirm only after capture");
+		if (!privateSite.forms.callForm.disabled || privateSite.callForm.done || !other.applicationNotice || other.tutorForm.done)
+			fail("The capture marker enabled another form or another host");
+		if (requests.length !== 2 || requests.some(q => q.host !== PRIVATE_HOST || q.origin !== `https://${PRIVATE_HOST}` ||
+			q.method !== "POST" || q.path !== "/forms" || new URLSearchParams(q.body).get("form-name") !== "tutor-application"))
+			fail("Expected only an isolated tutor application and its retry");
+	}
 } finally {
+	server?.close();
 	rmSync(work, {recursive: true, force: true});
 }
 
@@ -346,16 +373,18 @@ if (failures.length) {
 	console.error(`\n${failures.length} problem(s):\n- ${failures.join("\n- ")}`);
 	process.exit(1);
 }
-console.log(`\nPassed: ${ADDRESSES.length} addresses; only the live addresses get the live version, and previews sent nothing.`);
+console.log(`\nPassed: ${ADDRESSES.length} addresses plus private application capture and retry. Read-only previews sent nothing.`);
 
 function serve(request, response) {
 	const url = new URL(request.url, "https://local");
 	const host = (request.headers.host || "").replace(/:\d+$/, "");
-	if (API_HOSTS.includes(host)) {
+	if (API_HOSTS.includes(host) || url.pathname === "/forms") {
 		let body = "";
 		request.on("data", (chunk) => { body += chunk; });
 		request.on("end", () => {
 			requests.push({host, method: request.method, path: url.pathname, origin: request.headers.origin || "", body});
+			if (captureFixture && host === PRIVATE_HOST && requests.length === 1)
+				return send(response, 200, ".html", "<h1>Sign in</h1>");
 			const ok = request.method === "POST" && url.pathname === "/forms";
 			response.writeHead(ok ? 200 : 404, {"Content-Type": "application/json", "Access-Control-Allow-Origin": request.headers.origin || "*"});
 			response.end(JSON.stringify({ok}));
@@ -364,6 +393,8 @@ function serve(request, response) {
 	}
 	const path = decodeURIComponent(url.pathname);
 	if (path === "/__check.html") return send(response, 200, ".html", HARNESS);
+	if (captureFixture && path === "/")
+		return send(response, 200, ".html", page.replace("<html ", '<html data-test-applications="capture" '));
 	const file = normalize(join(ROOT, path === "/" ? "index.html" : path));
 	const inside = file.startsWith(ROOT + sep) && !file.slice(ROOT.length).includes(`${sep}.`);
 	if (!inside || !existsSync(file)) return send(response, 404, ".txt", "Not found");

@@ -1,5 +1,6 @@
-/* Allow local interaction while blocking both clicks and keyboard submissions. */
-if (!onLiveSite()) {
+/* Keep read-only copies usable without allowing a click or Enter to submit. */
+if (!window.tutorApplicationURL) {
+	blockForm("tj-apply");
 	document.addEventListener("DOMContentLoaded", () => {
 		// Reuse the notice supplied by the test host when available.
 		const form = document.getElementById("tj-apply");
@@ -11,15 +12,17 @@ if (!onLiveSite()) {
 		form.setAttribute("aria-describedby", notice.id);
 		if (!button.hasAttribute("aria-describedby")) button.setAttribute("aria-describedby", notice.id);
 	});
+}
 
-	for (const id of ["tj-apply", "callForm"]) {
-		const form = document.getElementById(id);
-		form.querySelector("button[type=\"submit\"]").disabled = true;
-		form.addEventListener("submit", event => {
-			event.preventDefault();
-			event.stopImmediatePropagation();
-		}, {capture: true});
-	}
+if (!onLiveSite()) blockForm("callForm");
+
+function blockForm(id) {
+	const form = document.getElementById(id);
+	form.querySelector("button[type=submit]").disabled = true;
+	form.addEventListener("submit", event => {
+		event.preventDefault();
+		event.stopImmediatePropagation();
+	}, {capture: true});
 }
 
 (() => {
@@ -171,10 +174,16 @@ if (!onLiveSite()) {
 			btn.disabled = true;
 			btn.textContent = "Submitting…";
 			let ok = false;
-			if (onLiveSite()) {
+			if (window.tutorApplicationURL) {
 				try {
-					const r = await fetch(FORMS_API, {method: "POST", headers: {"Content-Type": "application/x-www-form-urlencoded"}, body: new URLSearchParams({"form-name": "tutor-application", ...x}).toString()});
-					ok = r.ok;
+					const r = await fetch(window.tutorApplicationURL, {
+						method: "POST",
+						...(!onLiveSite() && {mode: "same-origin", redirect: "error"}),
+						headers: {"Content-Type": "application/x-www-form-urlencoded"},
+						body: new URLSearchParams({"form-name": "tutor-application", ...x}).toString(),
+					});
+					// A login page or generic host response is not a captured application.
+					ok = r.ok && (onLiveSite() || (await r.json())?.ok === true);
 				} catch (_) {
 				}
 			}
@@ -184,7 +193,7 @@ if (!onLiveSite()) {
 			document.querySelector(".hiring").hidden = true;
 			$("tj-doneCard").hidden = false;
 			$("tj-doneCard").focus();
-			$("tj-copyFallback").hidden = ok;
+			$("tj-copyFallback").hidden = ok || !onLiveSite();
 			$("tj-retry").hidden = ok;
 			$("tj-doneMsg").textContent = ok ? "Application received" : "Your application could not be sent";
 			if (!ok) {

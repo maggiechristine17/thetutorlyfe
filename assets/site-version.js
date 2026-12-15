@@ -1,5 +1,4 @@
-/* Every host uses the same content. Only the two live hosts use production
- services and allow submissions. Booking and sign-in links name only a path. */
+/* Only the two live hosts use production services. Booking and sign-in links name only a path. */
 (() => {
 	const LIVE_SITES = ["thetutorlyfe.com", "www.thetutorlyfe.com"];
 	const live = LIVE_SITES.includes(location.hostname);
@@ -9,6 +8,11 @@
 	root.dataset.site = live ? "live" : "preview";
 	window.onLiveSite = () => live;
 	window.FORMS_API = API + "/forms";
+
+	// The private host signals when it can capture applications. It must authorize each POST independently.
+	const capture = location.origin === "https://thetutorlyfe.jacobdanderson.net" && root.dataset.testApplications === "capture";
+	window.tutorApplicationURL = live ? window.FORMS_API : capture ? location.origin + "/forms" : null;
+
 	if (!live) {
 		const robots = document.createElement("meta");
 		robots.name = "robots";
