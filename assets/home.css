@@ -710,6 +710,11 @@ textarea {
 }
 
 footer {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-wrap: wrap;
+	column-gap: 18px;
 	text-align: center;
 	color: var(--muted);
 	font-size: 14px;
@@ -718,6 +723,10 @@ footer {
 }
 
 footer a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	white-space: nowrap;
 	color: var(--green-d);
 	font-weight: 700
 }
@@ -1743,6 +1752,7 @@ label.f {
 }
 
 #tj .chip {
+	min-height: 44px;
 	border: 1px solid var(--line);
 	border-radius: 999px;
 	padding: 8px 14px;
@@ -2232,12 +2242,6 @@ h1[tabindex="-1"]:focus {
 	background: #e9f0e5
 }
 
-.hero .calltext {
-	margin: 14px 0 0;
-	font-size: 15px;
-	color: var(--ink)
-}
-
 .hero .btn {
 	margin-top: 8px;
 	min-height: 50px
@@ -2336,11 +2340,20 @@ h1[tabindex="-1"]:focus {
 }
 
 .hero-actions { display:flex; flex-wrap:wrap; align-items:stretch; gap:8px }
-.hero-actions .ghost,.payment-grid .ghost { border-color:var(--green-d); color:var(--green-d); background:white }
+.schedule-head a, .policy-page a { color:var(--green-d); text-underline-offset:.16em }
+.schedule-actions { display:none }
+.hero-actions .ghost,.schedule-actions .ghost,.payment-grid .ghost { border-color:var(--green-d); color:var(--green-d); background:white }
 .schedule-head small { display:inline-block; font:600 16px Nunito,system-ui,sans-serif; color:var(--green-d) }
-#payment-choices { width:min(670px,calc(100% - 26px)); max-height:calc(100% - 26px); border:0; border-radius:20px; padding:20px; background:var(--cream); color:var(--ink) }
+#payment-choices { overscroll-behavior:contain; scroll-padding-top:74px; width:min(670px,calc(100% - 26px)); max-height:calc(100% - 26px); border:0; border-radius:20px; padding:20px; background:var(--cream); color:var(--ink) }
 #payment-choices::backdrop { background:#18241194 }
-.payment-head { display:flex; justify-content:space-between; align-items:center; gap:8px }
+.payment-head {
+	position:sticky;
+	top:-20px;
+	z-index:1;
+	margin:-20px -20px 0;
+	padding:16px 20px 8px;
+	background:var(--cream);
+	display:flex; justify-content:space-between; align-items:center; gap:8px }
 .payment-head h2,.payment-grid h3 { margin:0 }
 .payment-rate { margin:4px 0 12px; line-height:1.4 }
 .payment-head button { flex:none; width:44px; height:44px; border:0; border-radius:50%; background:transparent; color:var(--green-d); font-size:24px; cursor:pointer }
@@ -2350,8 +2363,14 @@ h1[tabindex="-1"]:focus {
 .payment-grid strong { font:700 21px Poppins,sans-serif; color:var(--green-d) }
 .payment-grid p { margin:0 0 auto; line-height:1.4 }
 .payment-grid .btn { display:flex; align-items:center; justify-content:center; min-height:50px; padding:10px 16px; margin-top:7px; text-align:center }
+@media(min-width:761px) {
+	#tj .hiring [data-scroll="tj-apply"] { display:none }
+}
 @media(max-width:760px) {
 	.hero-actions { display:grid; gap:0 }
+	.schedule-actions { display:grid; gap:8px; margin-top:16px }
+	.schedule-actions .btn { text-align:center; min-height:50px; padding:12px 16px }
+	footer { flex-direction:column }
 	.schedule li b::after { content:" ET"; font-size:.88em }
 	.payment-grid { grid-template-columns:1fr }
 }
@@ -2366,6 +2385,7 @@ h1[tabindex="-1"]:focus {
 	.hero h1 { font-size:clamp(28px,8.2vw,34px) }
 	.hero .lead,.hero .rate { font-size:16px }
 	#payment-choices { padding:13px }
+	.payment-head { top:-13px; margin:-13px -13px 0; padding:10px 13px 8px }
 	.payment-head h2 { font-size:21px }
 	.payment-grid section { padding:10px 12px }
 	.payment-grid .btn { margin-top:4px }

@@ -61,10 +61,24 @@ frame.onload = async () => {
     robots: [...d.querySelectorAll('meta[name="robots"]')].map((m) => m.content) };
 
   const apply = d.querySelector('[data-scroll="tj-apply"]');
+  r.desktopForm = !shown(apply) && shown($("tj-apply"));
+  frame.style.width = "390px";
   r.applyShown = shown(apply);
   if (r.applyShown) { apply.click(); await sleep(400); r.applyReachesForm = !d.querySelector('[data-panel="join"]').hidden && shown($("tj-apply")); }
 
   for (const panel of d.querySelectorAll("[data-panel]")) panel.hidden = false;
+  const mobilePay = $("schedule-payments");
+  r.mobileActions = shown(mobilePay) && shown(d.querySelector('.schedule-actions [data-api-path="/call/maggie"]'));
+  mobilePay.focus();
+  mobilePay.click();
+  // Replay Back inside the frame without navigating Chrome's outer test document.
+  r.paymentEntry = w.history.state?.paymentSource === mobilePay.id;
+  w.history.replaceState(null, "", w.location.href);
+  w.dispatchEvent(new w.PopStateEvent("popstate"));
+  await sleep(50);
+  r.back = r.paymentEntry && !$("payment-choices").open && d.activeElement === mobilePay;
+  frame.style.width = "1280px";
+  r.desktopActions = !shown(mobilePay);
   r.text = d.body.innerText;
   r.offer = d.querySelector(".hero").innerText;
   r.schedule = [...d.querySelectorAll(".schedule li")].map(row =>
@@ -92,6 +106,7 @@ frame.onload = async () => {
   dialog.querySelector('[aria-label="Close payment options"]').click();
   d.removeEventListener("submit", blockSubmit, true);
   r.dismissed = !dialog.open && d.activeElement === $("payment-options");
+  w.history.replaceState(null, "", w.location.href);
   r.urls = [];
   for (const el of d.querySelectorAll("[href],[src],[action]")) for (const a of ["href", "src", "action"]) if (el.hasAttribute(a)) r.urls.push(el[a] || el.getAttribute(a));
   r.forms = {};
@@ -200,7 +215,8 @@ try {
 		const words = r.text.match(PREVIEW_WORDS);
 		if (words) where(`shows preview wording "${words[0]}"`);
 		if (r.text !== results[0].text) where("visible copy differs from the production host");
-		if (!r.applyShown || !r.applyReachesForm || !r.forms["tj-apply"].shown) where("Apply now does not reach the tutor application");
+		if (!r.mobileActions || !r.desktopActions || !r.back) where("mobile enrollment or Back lost its origin");
+		if (!r.desktopForm || !r.applyShown || !r.applyReachesForm || !r.forms["tj-apply"].shown) where("Apply now does not reach the tutor application");
 		if (r.forms.callForm.shown) where("legacy call request form is visible");
 		if (r.forms["tj-apply"].label !== "Submit application" || r.forms.callForm.label !== "Request my free intro call")
 			where("unexpected submission labels");

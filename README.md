@@ -24,10 +24,15 @@ The booking pages and dashboard (api.thetutorlyfe.com) live in the separate repo
 ## Pages and booking
 
 Home and About us link straight to Maggie’s calendar. The shared sign-in
-serves parents, students and staff. The application is linked from About
-us and the footer. Paid registration stays with staff during the call.
-SAT enrollment is on hold until course dates and billing are approved.
-Use the API’s /policies page for the terms families see before payment.
+serves parents, students and staff. The footer links to tutor applications. Families can enroll in weekly
+office hours or buy one to four weeks from the homepage or dashboard.
+Maggie can copy either offer on a call. SAT Math runs weekly like the other subjects.
+
+Before publishing this homepage, release the matching API through the owner's
+production process and run `node tests/check-enrollment.mjs` against the public API.
+Verify both purchases, the class calendar and renewal in a separate Stripe test
+environment. The public check only reads the forms. A generic success response
+does not establish that either checkout works.
 
 Old #call links lead to the calendar and #try returns home. Keep the paired
 API dev release in sync.

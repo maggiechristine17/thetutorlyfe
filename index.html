@@ -31,9 +31,8 @@
 				<h1>High school math in <em>small groups</em></h1>
 				<p class="lead">Work with a tutor twice a week online in Algebra 1, Algebra 2, Geometry or SAT Math.</p>
 				<p class="rate">Weekly subscription <strong>$100 a week</strong> for one subject<br>$50 a week for each additional subject in the same order</p>
-				<p class="calltext" id="intro-details">Free 15-minute video call with Maggie</p>
 				<div class="hero-actions">
-					<a aria-describedby="intro-details" class="btn" data-api-path="/call/maggie" href="#call">Book a call</a>
+					<a class="btn" data-api-path="/call/maggie" href="#call" aria-description="Video call with Maggie">Book a free 15-minute call</a>
 					<a class="btn ghost" data-api-path="/office-hours/options" href="#schedule-title" id="payment-options">Payment options</a>
 				</div>
 			</div>
@@ -72,6 +71,10 @@
 					<span>Sunday <b>6–7 p.m.</b></span>
 				</li>
 			</ul>
+			<div class="schedule-actions">
+				<a class="btn" data-api-path="/call/maggie" href="#call" aria-description="Video call with Maggie">Book a free 15-minute call</a>
+				<a class="btn ghost" data-api-path="/office-hours/options" href="#schedule-title" id="schedule-payments">Payment options</a>
+			</div>
 		</section>
 	</section>
 
@@ -247,7 +250,11 @@
 	</section>
 
 </main>
-<footer>The Tutor Lyfe · Lawrenceville, GA · <a data-go="join" href="#join">Tutor with us</a> · <a href="policies.html">Office hours &amp; privacy</a></footer>
+<footer>
+	<span>The Tutor Lyfe · Lawrenceville, GA</span>
+	<a data-go="join" href="#join">Tutor with us</a>
+	<a href="policies.html">Office hours &amp; privacy</a>
+</footer>
 <dialog aria-labelledby="payment-title" id="payment-choices">
 	<div class="payment-head"><h2 id="payment-title">Payment options</h2><button type="button" aria-label="Close payment options" autofocus>×</button></div>
 	<p class="payment-rate">One subject included. Each extra subject in this order is $50 per week.</p>
