@@ -2324,7 +2324,7 @@ h1[tabindex="-1"]:focus {
 	min-height: 44px
 }
 
-#tj-addHours {
+#tj #tj-addHours {
 	grid-column: 1 / -1;
 	justify-self: start;
 	display: inline-flex;
@@ -2339,11 +2339,11 @@ h1[tabindex="-1"]:focus {
 	cursor: pointer
 }
 
-#tj-addHours span {
+#tj #tj-addHours span {
 	font: 500 21px/1 system-ui, sans-serif
 }
 
-#tj-addHours:hover {
+#tj #tj-addHours:hover {
 	text-decoration: underline;
 	text-underline-offset: 3px
 }
@@ -2355,7 +2355,7 @@ h1[tabindex="-1"]:focus {
 		column-gap: 16px
 	}
 
-	#tj-addHours {
+	#tj #tj-addHours {
 		grid-column: auto
 	}
 }
