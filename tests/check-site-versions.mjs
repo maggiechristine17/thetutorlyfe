@@ -69,7 +69,15 @@ frame.onload = async () => {
   r.applyShown = shown(apply);
   if (r.applyShown) { apply.click(); await sleep(400); r.applyReachesForm = !d.querySelector('[data-panel="join"]').hidden && shown($("tj-apply")); }
 
-  for (const panel of d.querySelectorAll("[data-panel]")) panel.hidden = false;
+  // The schedule layout depends on the actual page height, with only Home visible.
+  const panels = [...d.querySelectorAll("[data-panel]")];
+  panels.forEach(panel => panel.hidden = panel.dataset.panel !== "book");
+  function resizeHome(width, height) {
+    frame.style.width = width + "px";
+    frame.style.height = height + "px";
+    w.dispatchEvent(new w.Event("resize"));
+  }
+  resizeHome(390, 480);
   const firstClass = d.querySelector(".schedule li");
   const line = selector => firstClass.querySelector(selector).getBoundingClientRect().top;
   r.mobileSchedule = line("h3") < line("span") && line("span") < line("p") &&
@@ -84,16 +92,18 @@ frame.onload = async () => {
   w.dispatchEvent(new w.PopStateEvent("popstate"));
   await sleep(50);
   r.back = r.paymentEntry && !$("payment-choices").open && d.activeElement === mobilePay;
+  mobilePay.blur();
   r.shortActions = [[820, 680], [1024, 640]].every(([width, height]) => {
-    frame.style.height = height + "px";
-    frame.style.width = width + "px";
+    resizeHome(width, height);
     return [mobilePay, d.querySelector('.schedule-actions [data-api-path="/call/maggie"]')].every(
       button => button?.getBoundingClientRect().height >= 44 && button.getBoundingClientRect().width >= 44
     );
   });
-  frame.style.height = "720px";
-  frame.style.width = "1280px";
+  resizeHome(960, 750);
+  r.singlePair = !shown(mobilePay) && shown($("payment-options"));
+  resizeHome(1280, 720);
   r.desktopActions = !shown(mobilePay);
+  panels.forEach(panel => panel.hidden = false);
   const notice = $("tj-submitBtn-availability");
   r.applicationNotice = notice && shown(notice) && notice === $("tj-apply").querySelector("h2").nextElementSibling
     && notice.textContent === "Applications cannot be submitted on this site.";
@@ -117,7 +127,6 @@ frame.onload = async () => {
   }));
   const trigger = $("payment-options");
   // Reproduce reverse keyboard navigation from the schedule on a short viewport.
-  const panels = [...d.querySelectorAll("[data-panel]")];
   panels.forEach(panel => panel.hidden = panel.dataset.panel !== "book");
   frame.style.width = "820px";
   frame.style.height = "640px";
@@ -135,6 +144,12 @@ frame.onload = async () => {
   trigger.focus();
   trigger.click();
   const dialog = $("payment-choices");
+  resizeHome(667, 375);
+  r.landscapeChoices = dialog.scrollHeight <= dialog.clientHeight && [...dialog.querySelectorAll(".btn")].every(button => {
+    const rect = button.getBoundingClientRect();
+    return rect.top >= 0 && rect.bottom <= w.innerHeight && rect.height >= 44;
+  });
+  resizeHome(1280, 900);
   const comparison = [...dialog.querySelectorAll("a")].map(a=>a.hash);
   r.comparisonDestinations = [...dialog.querySelectorAll("a")].every(a =>
     a.href === new URL(a.dataset.apiPath + a.hash, w.FORMS_API).href && /^#compare-[a-f0-9-]{36}$/.test(a.hash));
@@ -276,6 +291,8 @@ try {
 		if (r.lastProfileLink !== "/call/maggie") where("the final profile must link to Maggie's calendar");
 		if (r.text !== results[0].text) where("visible copy differs from the production host");
 		if (!r.mobileActions || !r.shortActions || !r.desktopActions || !r.back) where("mobile enrollment or Back lost its origin");
+		if (!r.singlePair) where("the schedule repeats the visible enrollment buttons on tablets");
+		if (!r.landscapeChoices) where("both payment choices must fit on a landscape phone");
 		if (!r.mobileForm || !r.desktopForm || !r.applyShown || !r.applyReachesForm || !r.forms["tj-apply"].shown) where("Apply now does not reach the tutor application");
 		if (r.forms.callForm.shown) where("legacy call request form is visible");
 		if (r.forms["tj-apply"].label !== "Submit application" || r.forms.callForm.label !== "Request my free intro call")

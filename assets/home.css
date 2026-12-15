@@ -2389,12 +2389,9 @@ h1[tabindex="-1"]:focus {
 
 .hero-actions { display:flex; flex-wrap:wrap; align-items:stretch; gap:8px }
 .schedule-head a, .policy-page a { color:var(--green-d); text-underline-offset:.16em }
-.schedule-actions { display:none }
-@media (min-width:761px) and (max-height:700px),
-       (min-width:761px) and (max-width:960px) and (max-height:790px) {
-	.schedule-actions { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:16px }
-	.schedule-actions .btn { margin:0; min-height:50px; text-align:center }
-}
+.schedule-actions { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:16px }
+.schedule-actions[hidden] { display:none }
+.schedule-actions .btn { margin:0; min-height:50px; text-align:center }
 .hero-actions .ghost,.schedule-actions .ghost,.payment-grid .ghost { border-color:var(--green-d); color:var(--green-d); background:white }
 .schedule-head small { display:inline-block; font:600 16px Nunito,system-ui,sans-serif; color:var(--green-d) }
 #payment-choices { overscroll-behavior:contain; scroll-padding-block:5em 12px; overflow-wrap:anywhere; min-width:0; width:min(670px,calc(100% - 26px)); max-width:calc(100% - 26px); max-height:calc(100% - 26px); border:0; border-radius:20px; padding:20px; background:var(--cream); color:var(--ink) }
@@ -2432,7 +2429,15 @@ h1[tabindex="-1"]:focus {
 	.schedule-actions .btn { text-align:center; min-height:50px; padding:12px 16px }
 	footer { flex-direction:column }
 	.schedule li b::after { content:" ET"; font-size:.88em }
-	.payment-grid { grid-template-columns:minmax(0,1fr) }
+}
+/* Allow the two options to share a row in landscape when both fit at the reader's text size. */
+@media (min-width:560px) and (max-height:430px) {
+	#payment-choices { padding:12px }
+	.payment-head { top:-12px; margin:-12px -12px 0; padding:4px 12px }
+	.payment-rate { margin:0 0 8px }
+	.payment-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,15.5em),1fr)); margin-top:8px }
+	.payment-grid section { padding:10px 12px }
+	.payment-grid .btn { margin-top:4px }
 }
 @media(max-width:460px) {
 	.topbar-in { display:grid; grid-template-columns:1fr 1.28fr 1.1fr; padding:6px 14px; gap:2px 4px }
