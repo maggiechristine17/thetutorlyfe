@@ -2404,7 +2404,7 @@ h1[tabindex="-1"]:focus {
 .payment-grid strong { font:700 21px Poppins,sans-serif; color:var(--green-d) }
 .payment-grid p { margin:0 0 auto; line-height:1.4 }
 .payment-grid .btn { display:flex; min-width:0; white-space:normal; align-items:center; justify-content:center; min-height:50px; padding:10px 16px; margin-top:7px; text-align:center }
-@media(min-width:761px) {
+@media(min-width:761px), (min-height:600px) {
 	#tj .hiring [data-scroll="tj-apply"] { display:none }
 }
 @media(max-width:760px) {
