@@ -84,6 +84,14 @@ frame.onload = async () => {
   w.dispatchEvent(new w.PopStateEvent("popstate"));
   await sleep(50);
   r.back = r.paymentEntry && !$("payment-choices").open && d.activeElement === mobilePay;
+  r.shortActions = [[820, 680], [1024, 640]].every(([width, height]) => {
+    frame.style.height = height + "px";
+    frame.style.width = width + "px";
+    return [mobilePay, d.querySelector('.schedule-actions [data-api-path="/call/maggie"]')].every(
+      button => button?.getBoundingClientRect().height >= 44 && button.getBoundingClientRect().width >= 44
+    );
+  });
+  frame.style.height = "720px";
   frame.style.width = "1280px";
   r.desktopActions = !shown(mobilePay);
   const notice = $("tj-submitBtn-availability");
@@ -245,7 +253,7 @@ try {
 		if (r.nav.join(" · ") !== NAV.join(" · ")) where(`top menu is "${r.nav.join(" · ")}", expected "${NAV.join(" · ")}"`);
 		if (r.signin !== "Sign in" || r.directCall.join() !== "/call/maggie,/call/maggie") where("shared sign-in or direct calendar link missing");
 		if (r.panels.includes("try") || r.panels.includes("call") || /Daily personalized support|Start practice|SAT Prep|Try the student dashboard/i.test(r.text)) where("retired offer is public");
-		if (!r.offer.includes("bring their math questions") || !r.offer.includes("twice a week for an hour") || !r.offer.includes("$100 a week") || !r.offer.includes("$50 a week") || !/free 15-minute (?:video )?call/i.test(r.offer))
+		if (!["Algebra 1", "Algebra 2", "Geometry", "SAT Math", "questions", "two one-hour online sessions each week"].every(text => r.offer.includes(text)) || !r.offer.includes("$100 a week") || !r.offer.includes("$50 a week") || !/free 15-minute (?:video )?call/i.test(r.offer))
 			where("weekly rates or free call missing");
 		if (!r.zone.includes("Eastern") || JSON.stringify(r.schedule) !== JSON.stringify(SCHEDULE))
 			where("weekly schedule differs from the four office-hours subjects");
@@ -267,7 +275,7 @@ try {
 		if (live ? r.hasNotice : !r.applicationNotice) where("submission availability must be clear before the first field");
 		if (r.lastProfileLink !== "/call/maggie") where("the final profile must link to Maggie's calendar");
 		if (r.text !== results[0].text) where("visible copy differs from the production host");
-		if (!r.mobileActions || !r.desktopActions || !r.back) where("mobile enrollment or Back lost its origin");
+		if (!r.mobileActions || !r.shortActions || !r.desktopActions || !r.back) where("mobile enrollment or Back lost its origin");
 		if (!r.mobileForm || !r.desktopForm || !r.applyShown || !r.applyReachesForm || !r.forms["tj-apply"].shown) where("Apply now does not reach the tutor application");
 		if (r.forms.callForm.shown) where("legacy call request form is visible");
 		if (r.forms["tj-apply"].label !== "Submit application" || r.forms.callForm.label !== "Request my free intro call")
