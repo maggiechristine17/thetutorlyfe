@@ -155,7 +155,8 @@ frame.onload = async () => {
   r.comparisonDestinations = [...dialog.querySelectorAll("a")].every(a =>
     a.href === new URL(a.dataset.apiPath + a.hash, w.FORMS_API).href && /^#compare-[a-f0-9-]{36}$/.test(a.hash));
   r.payment = comparison.length === 2 && comparison[0].startsWith("#compare-") && comparison[0] === comparison[1] &&
-    dialog.open && dialog.innerText.includes("$100 per week") && dialog.innerText.includes("$110 per week") &&
+    dialog.open && dialog.innerText.includes("$100 a week per subject") && dialog.innerText.includes("$110 a week per subject") &&
+    !/[$]50|promo(?:tion)? code|discount code/i.test(dialog.innerText) &&
     dialog.innerText.includes("every 7 days until you cancel") && dialog.innerText.includes("1–4 weeks") &&
     dialog.innerText.includes("No automatic renewal") &&
     [...dialog.querySelectorAll("a")].filter(shown).map(a=>a.dataset.apiPath).join() === "/office-hours,/office-hours/one-time";
@@ -294,8 +295,9 @@ try {
 		if (r.nav.join(" · ") !== NAV.join(" · ")) where(`top menu is "${r.nav.join(" · ")}", expected "${NAV.join(" · ")}"`);
 		if (r.signin !== "Sign in" || r.directCall.join() !== "/call/maggie,/call/maggie") where("shared sign-in or direct calendar link missing");
 		if (r.panels.includes("try") || r.panels.includes("call") || /Daily personalized support|Start practice|SAT Prep|Try the student dashboard/i.test(r.text)) where("retired offer is public");
-		if (!["Algebra 1", "Algebra 2", "Geometry", "SAT Math", "questions", "two one-hour online sessions each week"].every(text => r.offer.includes(text)) || !r.offer.includes("$100 a week") || !r.offer.includes("$50 a week") || !/free 15-minute (?:video )?call/i.test(r.offer))
-			where("weekly rates or free call missing");
+		if (!["Algebra 1", "Algebra 2", "Geometry", "SAT Math", "questions", "two one-hour online sessions each week"].every(text => r.offer.includes(text)) || !r.offer.includes("$100 a week per subject") || !/free 15-minute (?:video )?call/i.test(r.offer))
+			where("weekly rate or free call missing");
+		if (/\$50\b|promo(?:tion)? code|discount code/i.test(r.offer)) where("retired pricing or private offer in the homepage");
 		if (!r.zone.includes("Eastern") || JSON.stringify(r.schedule) !== JSON.stringify(SCHEDULE))
 			where("weekly schedule differs from the four office-hours subjects");
 		if (!r.mobileSchedule) where("class times should precede topics and tutor profiles on phones");

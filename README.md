@@ -1,5 +1,16 @@
 # thetutorlyfe.com
 
+## Branches
+
+Work on `dev` in both repositories. The private server follows those two branches.
+After the shared sign-in, choose **Sign in**, then **Parent**, **Student**, **Tutor** or **Admin**.
+**Switch test role** changes dashboards. **Return to guest** stays inside the shared entrance.
+These controls and all fictional accounts belong to the private server.
+
+Use `codex/production-candidate` in each repository to prepare a matched pair for `main`.
+Merge reviewed `dev` changes into the candidates and check both together before seeking
+approval to publish. Keep the production settings on the candidate branches.
+
 The main website for The Tutor Lyfe: `index.html` plus the `assets` and `img` folders.
 
 Cloudflare (Worker `square-feather-ec59`) deploys this site automatically whenever `main` changes. Settings are in `wrangler.jsonc`; files listed in `.assetsignore` are not published. An address that isn't a file gets `404.html` (status 404), which links back to the home page.
