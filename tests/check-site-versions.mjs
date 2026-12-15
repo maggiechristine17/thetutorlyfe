@@ -245,7 +245,7 @@ try {
 		if (r.nav.join(" · ") !== NAV.join(" · ")) where(`top menu is "${r.nav.join(" · ")}", expected "${NAV.join(" · ")}"`);
 		if (r.signin !== "Sign in" || r.directCall.join() !== "/call/maggie,/call/maggie") where("shared sign-in or direct calendar link missing");
 		if (r.panels.includes("try") || r.panels.includes("call") || /Daily personalized support|Start practice|SAT Prep|Try the student dashboard/i.test(r.text)) where("retired offer is public");
-		if (!r.offer.includes("twice a week for an hour") || !r.offer.includes("$100 a week") || !r.offer.includes("$50 a week") || !/free 15-minute (?:video )?call/i.test(r.offer))
+		if (!r.offer.includes("bring their math questions") || !r.offer.includes("twice a week for an hour") || !r.offer.includes("$100 a week") || !r.offer.includes("$50 a week") || !/free 15-minute (?:video )?call/i.test(r.offer))
 			where("weekly rates or free call missing");
 		if (!r.zone.includes("Eastern") || JSON.stringify(r.schedule) !== JSON.stringify(SCHEDULE))
 			where("weekly schedule differs from the four office-hours subjects");
