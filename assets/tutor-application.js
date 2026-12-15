@@ -107,36 +107,66 @@ if (!onLiveSite()) {
 				return;
 			}
 			hours[+day.value].fill(true, +from.value, +to.value);
+			if (invalidField === day) clearWarning();
 			renderHours();
 		});
 
 		/* submit */
 		const form = $("tj-apply");
+		const warning = $("tj-formErr"), subjects = $("tj-subjChips");
+		const validEmail = email => /^\S+@\S+\.\S+$/.test(email);
+		const subjectList = () => [...picked(subjects), $("tj-subjOther").value.trim()].filter(Boolean).join(", ");
+		let invalidField;
+
+		function clearWarning() {
+			if (!invalidField) return;
+			invalidField.removeAttribute("aria-invalid");
+			invalidField.removeAttribute("aria-describedby");
+			invalidField = null;
+			warning.hidden = true;
+			warning.textContent = "";
+		}
+
+		function warn(field, message) {
+			invalidField = field;
+			const target = field === subjects ? field.querySelector("button") : field;
+			if (field === subjects) subjects.before(warning);
+			else (field.closest(".availability-fields") || field).after(warning);
+			field.setAttribute("aria-invalid", "true");
+			field.setAttribute("aria-describedby", warning.id);
+			warning.textContent = message;
+			warning.hidden = false;
+			target.focus();
+		}
+
+		$("tj-name").oninput = () => {
+			if (invalidField === $("tj-name") && invalidField.value.trim()) clearWarning();
+		};
+		$("tj-email").oninput = () => {
+			if (invalidField === $("tj-email") && validEmail(invalidField.value.trim())) clearWarning();
+		};
+		function checkSubjects() {
+			if (invalidField === subjects && subjectList()) clearWarning();
+		}
+		subjects.addEventListener("click", checkSubjects);
+		$("tj-subjOther").addEventListener("input", checkSubjects);
+		for (const field of [from, to]) field.addEventListener("change", () => {
+			if (+from.value < +to.value) rangeError.hidden = true;
+		});
+
 		form.addEventListener("submit", async e => {
 			e.preventDefault();
 			const x = {
 				name: $("tj-name").value.trim(), email: $("tj-email").value.trim(), phone: $("tj-phone").value.trim(), location: $("tj-location").value.trim(),
-				subjects: [...picked($("tj-subjChips")), $("tj-subjOther").value.trim()].filter(Boolean).join(", "), grades: picked($("tj-gradeChips")).join(", "),
+				subjects: subjectList(), grades: picked($("tj-gradeChips")).join(", "),
 				credentials: $("tj-credentials").value.trim(), experience: $("tj-experience").value, learning_differences: picked($("tj-ldChips")).join(", "),
 				availability: availability().map(day => day + " ET").join("\n"), rate: $("tj-rate").value.trim(), link: $("tj-link").value.trim(), why: $("tj-why").value.trim(), ai: $("tj-ai").value.trim(),
 			};
-			let err = null;
-			if (!x.name) err = "Please add your name."; else if (!/^\S+@\S+\.\S+$/.test(x.email)) err = "Please add a valid email.";
-			else if (!x.subjects) err = "Please choose at least one subject."; else if (!x.availability) err = "Add at least one time you can tutor.";
-			$("tj-formErr").hidden = !err;
-			$("tj-formErr").textContent = err || "";
-			for (const field of form.querySelectorAll("[aria-invalid]")) {
-				field.removeAttribute("aria-invalid");
-				field.removeAttribute("aria-describedby");
-			}
-			if (err) {
-				const target = !x.name ? $("tj-name") : !/^\S+@\S+\.\S+$/.test(x.email) ? $("tj-email") : !x.subjects ? $("tj-subjChips").querySelector("button") : day;
-				(target.closest(".availability-fields,.chips") || target).after($("tj-formErr"));
-				target.setAttribute("aria-invalid", "true");
-				target.setAttribute("aria-describedby", "tj-formErr");
-				target.focus();
-				return;
-			}
+			clearWarning();
+			if (!x.name) return warn($("tj-name"), "Please add your name.");
+			if (!validEmail(x.email)) return warn($("tj-email"), "Please add a valid email.");
+			if (!x.subjects) return warn(subjects, "Please choose at least one subject.");
+			if (!x.availability) return warn(day, "Add at least one time you can tutor.");
 			const btn = $("tj-submitBtn");
 			btn.disabled = true;
 			btn.textContent = "Submitting…";

@@ -185,12 +185,28 @@ frame.onload = async () => {
     submit.disabled = false;
   }
   $("tj-name").value = "Test Tutor"; $("tj-email").value = "tutor@example.invalid";
-  d.querySelector("#tj-subjChips .chip").click();
+  const warning = $("tj-formErr"), subjects = $("tj-subjChips");
+  const corrected = () => warning.hidden && !$("tj-apply").querySelector('[aria-invalid="true"]');
+  $("tj-apply").requestSubmit();
+  const validation = !warning.hidden;
+  r.subjectWarning = validation && warning.nextElementSibling === subjects && subjects.getAttribute("aria-describedby") === warning.id;
+  subjects.querySelector(".chip").click();
+  r.subjectCorrected = corrected();
+  subjects.querySelector(".chip").click();
+  $("tj-apply").requestSubmit();
+  $("tj-subjOther").value = "Algebra";
+  $("tj-subjOther").dispatchEvent(new w.Event("input", {bubbles:true}));
+  r.typedCorrected = corrected();
+  $("tj-subjOther").value = "";
+  subjects.querySelector(".chip").click();
+  $("tj-apply").requestSubmit();
+  r.timeWarning = !warning.hidden && $("tj-day").getAttribute("aria-invalid") === "true";
   $("tj-day").value = "6";
   $("tj-from").value = "9";
   $("tj-to").value = "10";
   $("tj-addHours").focus();
   $("tj-addHours").click();
+  r.timeCorrected = corrected();
   const added = $("tj-times").textContent;
   d.querySelector("#tj-times button").click();
   r.keyboard = added.includes("Sunday: 4pm–5pm") && !$("tj-times").children.length && d.activeElement === $("tj-day");
@@ -306,6 +322,8 @@ try {
 		const sent = requests.filter((q) => q.origin === origin);
 		const posts = sent.filter((q) => q.method === "POST" && q.path === "/forms");
 		if (live) {
+			if (!r.subjectWarning || !r.subjectCorrected || !r.typedCorrected) where("subject validation failed to follow the selection");
+			if (!r.timeWarning || !r.timeCorrected) where("availability validation failed to follow the selected hours");
 			const kinds = posts.map((q) => `${q.host}:${new URLSearchParams(q.body).get("form-name")}`).sort().join(" ");
 			if (kinds !== `${API_HOSTS[0]}:intro-call ${API_HOSTS[0]}:tutor-application`) where(`form submissions reached ${kinds || "nothing"}`);
 			if (!posts.some(q => new URLSearchParams(q.body).get("availability") === "Sunday: 4pm–5pm ET"))
