@@ -2001,6 +2001,18 @@ footer a, .center > a {
 	margin-bottom: 12px
 }
 
+.schedule-head a, .application-details summary {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	font-weight: 700;
+}
+.application-details summary {
+	display: list-item;
+	cursor: pointer;
+	padding: 10px 0
+}
+
 .schedule h2, .schedule h3, .schedule p {
 	margin: 0
 }

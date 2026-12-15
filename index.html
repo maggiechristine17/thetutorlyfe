@@ -30,7 +30,7 @@
 			<div>
 				<h1>High school math in <em>small groups</em></h1>
 				<p class="lead">Work with a tutor twice a week online in Algebra 1, Algebra 2, Geometry or SAT Math.</p>
-				<p class="rate"><strong>$100 a week</strong> for one subject<br>$50 a week for each additional subject</p>
+				<p class="rate">Weekly subscription <strong>$100 a week</strong> for one subject<br>$50 a week for each additional subject in the same order</p>
 				<p class="calltext" id="intro-details">Free 15-minute video call with Maggie</p>
 				<div class="hero-actions">
 					<a aria-describedby="intro-details" class="btn" data-api-path="/call/maggie" href="#call">Book a call</a>
@@ -45,6 +45,7 @@
 		<section aria-labelledby="schedule-title" class="schedule">
 			<div class="schedule-head">
 				<h2 id="schedule-title">Weekly schedule <small>(Eastern time)</small></h2>
+				<a data-go="about" href="#about">Meet the tutors</a>
 			</div>
 			<ul>
 				<li>
@@ -66,13 +67,12 @@
 					<span>Sunday <b>5–6 p.m.</b></span>
 				</li>
 				<li>
-					<div><h3>SAT Math</h3><p>Algebra, data analysis and geometry</p></div>
+					<div><h3>SAT Math</h3><p>Weekly office hours for algebra, data analysis and geometry</p></div>
 					<span>Wednesday <b>6–7 p.m.</b></span>
 					<span>Sunday <b>6–7 p.m.</b></span>
 				</li>
 			</ul>
 		</section>
-		<p class="center"><a data-go="about" href="#about">Meet Maggie and Joe →</a></p>
 	</section>
 
 	<!-- ABOUT US -->
@@ -160,8 +160,7 @@
 			<div class="hiring">
 				<h1>Teach with The Tutor Lyfe</h1>
 				<p>Tutor online on a schedule that fits yours. We match you with students and handle scheduling and payments.</p>
-				<p>We’re looking for tutors who know their subject, explain it patiently and communicate well with families. Teaching credentials and experience supporting students with learning differences are a plus.</p>
-
+				<p>Teaching credentials and experience supporting students with learning differences are a plus.</p>
 				<button class="btn" data-scroll="tj-apply" type="button">Apply now</button>
 			</div>
 			<form class="card" id="tj-apply" novalidate>
@@ -171,31 +170,10 @@
 					<div><label class="f" for="tj-email">Email <span class="req">*</span></label><input autocomplete="email" id="tj-email" type="email"></div>
 					<div><label class="f" for="tj-phone">Phone</label><input autocomplete="tel" id="tj-phone" type="tel"></div>
 				</div>
-				<div class="row">
-					<div><label class="f" for="tj-location">City / state (or country)</label><input autocomplete="address-level2" id="tj-location" type="text"></div>
-					<div><label class="f" for="tj-experience">Years of teaching or tutoring</label>
-						<select id="tj-experience">
-							<option value="">Select…</option>
-							<option>Less than 1</option>
-							<option>1–2</option>
-							<option>3–5</option>
-							<option>6–10</option>
-							<option>10+</option>
-						</select></div>
-				</div>
 
 				<label class="f">What subjects can you teach? <span class="req">*</span></label>
 				<div class="chips" id="tj-subjChips"></div>
 				<input aria-label="Other subjects or courses" id="tj-subjOther" placeholder="Other subjects or specific courses" style="margin-top:8px" type="text">
-
-				<label class="f">Which grade levels?</label>
-				<div class="chips" id="tj-gradeChips"></div>
-
-				<label class="f" for="tj-credentials">Degrees, certifications, or licenses</label>
-				<input id="tj-credentials" placeholder="e.g. B.S. Mathematics, Georgia teaching certificate" type="text">
-
-				<label class="f">Experience with students with ADHD, executive-function, or special-education needs?</label>
-				<div class="chips" id="tj-ldChips"></div>
 
 				<fieldset class="availability">
 					<legend>Weekly availability <span class="req">*</span></legend>
@@ -211,14 +189,39 @@
 					<p class="muted" id="tj-slotCount" role="status"></p>
 				</fieldset>
 
-				<div class="row">
-					<div><label class="f" for="tj-rate">Desired pay per hour (optional)</label><input id="tj-rate" placeholder="e.g. $30/hr" type="text"></div>
-					<div><label class="f" for="tj-link">Résumé, LinkedIn, or tutoring profile link</label><input id="tj-link" placeholder="https://" type="text"></div>
-				</div>
-				<label class="f" for="tj-why">Why do you love tutoring?</label>
-				<textarea id="tj-why"></textarea>
-				<label class="f" for="tj-ai">How do you use (or want to use) AI in your teaching?</label>
-				<textarea id="tj-ai"></textarea>
+				<details class="application-details">
+					<summary>Experience and supporting details (optional)</summary>
+					<div class="row">
+						<div><label class="f" for="tj-location">City / state (or country)</label><input autocomplete="address-level2" id="tj-location" type="text"></div>
+						<div><label class="f" for="tj-experience">Years of teaching or tutoring</label>
+							<select id="tj-experience">
+								<option value="">Select…</option>
+								<option>Less than 1</option>
+								<option>1–2</option>
+								<option>3–5</option>
+								<option>6–10</option>
+								<option>10+</option>
+							</select></div>
+					</div>
+
+					<label class="f">Which grade levels?</label>
+					<div class="chips" id="tj-gradeChips"></div>
+
+					<label class="f" for="tj-credentials">Degrees, certifications, or licenses</label>
+					<input id="tj-credentials" placeholder="e.g. B.S. Mathematics, Georgia teaching certificate" type="text">
+
+					<label class="f">Experience with students with ADHD, executive-function, or special-education needs?</label>
+					<div class="chips" id="tj-ldChips"></div>
+
+					<div class="row">
+						<div><label class="f" for="tj-rate">Desired pay per hour (optional)</label><input id="tj-rate" placeholder="e.g. $30/hr" type="text"></div>
+						<div><label class="f" for="tj-link">Résumé, LinkedIn, or tutoring profile link</label><input id="tj-link" placeholder="https://" type="text"></div>
+					</div>
+					<label class="f" for="tj-why">Why do you love tutoring?</label>
+					<textarea id="tj-why"></textarea>
+					<label class="f" for="tj-ai">How do you use (or want to use) AI in your teaching?</label>
+					<textarea id="tj-ai"></textarea>
+				</details>
 
 				<div class="err" hidden id="tj-formErr" role="alert"></div>
 				<p style="margin-top:18px">
@@ -229,7 +232,7 @@
 			<div class="card" hidden id="tj-doneCard" tabindex="-1">
 				<div class="ok"><h1 id="tj-doneMsg">Application received</h1></div>
 				<button class="btn ghost" hidden id="tj-retry" type="button">Try again</button>
-				<p><a href="#book">Back to home</a></p>
+				<p><a class="btn ghost" href="#book">Back to home</a></p>
 				<div hidden id="tj-copyFallback" style="margin-top:14px">
 					<p class="muted">Copy your answers and <a href="mailto:hello@thetutorlyfe.com">email your application</a>.</p>
 					<textarea aria-label="Your application" id="tj-copyText" readonly style="min-height:180px"></textarea>
