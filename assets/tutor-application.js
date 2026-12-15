@@ -1,5 +1,17 @@
 /* Allow local interaction while blocking both clicks and keyboard submissions. */
 if (!onLiveSite()) {
+	document.addEventListener("DOMContentLoaded", () => {
+		// Reuse the notice supplied by the test host when available.
+		const form = document.getElementById("tj-apply");
+		const button = document.getElementById("tj-submitBtn");
+		const notice = document.getElementById("tj-submitBtn-availability") || document.createElement("small");
+		notice.id = "tj-submitBtn-availability";
+		if (!notice.textContent) notice.textContent = "Applications cannot be submitted on this site.";
+		form.querySelector("h2").after(notice);
+		form.setAttribute("aria-describedby", notice.id);
+		if (!button.hasAttribute("aria-describedby")) button.setAttribute("aria-describedby", notice.id);
+	});
+
 	for (const id of ["tj-apply", "callForm"]) {
 		const form = document.getElementById(id);
 		form.querySelector("button[type=\"submit\"]").disabled = true;

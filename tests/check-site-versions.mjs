@@ -79,7 +79,13 @@ frame.onload = async () => {
   r.back = r.paymentEntry && !$("payment-choices").open && d.activeElement === mobilePay;
   frame.style.width = "1280px";
   r.desktopActions = !shown(mobilePay);
-  r.text = d.body.innerText;
+  const notice = $("tj-submitBtn-availability");
+  r.applicationNotice = notice && shown(notice) && notice === $("tj-apply").querySelector("h2").nextElementSibling
+    && notice.textContent === "Applications cannot be submitted on this site.";
+  r.hasNotice = !!notice;
+  // Compare all common copy separately from the factual limit on submissions.
+  r.text = d.body.innerText.replace("Applications cannot be submitted on this site.", "").replace(/\\s+/g, " ");
+  r.lastProfileLink = d.querySelector('[data-panel="about"] .card:last-child .profile-call')?.dataset.apiPath;
   r.offer = d.querySelector(".hero").innerText;
   r.schedule = [...d.querySelectorAll(".schedule li")].map(row =>
     [...row.querySelectorAll("h3, span")].filter(shown).map(el => el.textContent.trim()));
@@ -92,6 +98,21 @@ frame.onload = async () => {
   r.goTargets = [...new Set([...d.querySelectorAll("[data-go],nav [data-tab]")].map((b) => b.dataset.go || b.dataset.tab))];
   r.links = [...d.querySelectorAll("a[data-api-path]")].map((a) => ({ path: a.dataset.apiPath, href: a.href, text: a.textContent.trim(), shown: shown(a) }));
   const trigger = $("payment-options");
+  // Reproduce reverse keyboard navigation from the schedule on a short viewport.
+  const panels = [...d.querySelectorAll("[data-panel]")];
+  panels.forEach(panel => panel.hidden = panel.dataset.panel !== "book");
+  frame.style.width = "820px";
+  frame.style.height = "640px";
+  w.scrollTo(0, d.documentElement.scrollHeight);
+  d.querySelector(".schedule-head a").focus();
+  trigger.focus();
+  const target = trigger.getBoundingClientRect();
+  const header = d.querySelector("header").getBoundingClientRect();
+  r.focusVisible = target.top >= header.bottom && target.bottom <= w.innerHeight &&
+    d.elementFromPoint(target.left + target.width / 2, target.top + target.height / 2) === trigger;
+  panels.forEach(panel => panel.hidden = false);
+  frame.style.width = "1280px";
+  frame.style.height = "900px";
   r.paymentLink = shown(trigger) && trigger.href === new URL("/#payments", w.location.origin).href;
   trigger.focus();
   trigger.click();
@@ -100,6 +121,15 @@ frame.onload = async () => {
     dialog.innerText.includes("every 7 days until you cancel") && dialog.innerText.includes("1–4 weeks") &&
     dialog.innerText.includes("No automatic renewal") &&
     [...dialog.querySelectorAll("a")].filter(shown).map(a=>a.dataset.apiPath).join() === "/office-hours,/office-hours/one-time";
+  // Double text once and keep the header, close button and both choices inside the dialog.
+  frame.style.width = "320px";
+  const enlarged = [dialog, ...dialog.querySelectorAll("*")].map(el =>
+    [el, el.style.fontSize, parseFloat(w.getComputedStyle(el).fontSize)]);
+  for (const [el, , size] of enlarged) el.style.fontSize = 2 * size + "px";
+  r.reflow = dialog.scrollWidth <= dialog.clientWidth && dialog.getBoundingClientRect().right <= w.innerWidth &&
+    [...dialog.querySelectorAll("button,a")].every(el => el.scrollWidth <= el.clientWidth + 1);
+  for (const [el, old] of enlarged) el.style.fontSize = old;
+  frame.style.width = "1280px";
   // The hosted simulation prevents submit events, even for method="dialog".
   const blockSubmit = event => event.preventDefault();
   d.addEventListener("submit", blockSubmit, true);
@@ -202,6 +232,8 @@ try {
 			where("weekly rates or free call missing");
 		if (!r.zone.includes("Eastern") || JSON.stringify(r.schedule) !== JSON.stringify(SCHEDULE))
 			where("weekly schedule differs from the four office-hours subjects");
+		if (!r.focusVisible) where("the header hides the focused payment link");
+		if (!r.reflow) where("large text clips a payment control");
 		if (!r.paymentLink) where("the payment link must open the same comparison in a new tab");
 		if (!r.payment) where("payment comparison missing either offer");
 		if (!r.dismissed) where("close button must dismiss payment options and return focus without submitting a form");
@@ -214,6 +246,8 @@ try {
 
 		const words = r.text.match(PREVIEW_WORDS);
 		if (words) where(`shows preview wording "${words[0]}"`);
+		if (live ? r.hasNotice : !r.applicationNotice) where("submission availability must be clear before the first field");
+		if (r.lastProfileLink !== "/call/maggie") where("the final profile must link to Maggie's calendar");
 		if (r.text !== results[0].text) where("visible copy differs from the production host");
 		if (!r.mobileActions || !r.desktopActions || !r.back) where("mobile enrollment or Back lost its origin");
 		if (!r.desktopForm || !r.applyShown || !r.applyReachesForm || !r.forms["tj-apply"].shown) where("Apply now does not reach the tutor application");
