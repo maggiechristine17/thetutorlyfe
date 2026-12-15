@@ -2324,6 +2324,42 @@ h1[tabindex="-1"]:focus {
 	min-height: 44px
 }
 
+#tj-addHours {
+	grid-column: 1 / -1;
+	justify-self: start;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 44px;
+	padding: 4px 0;
+	border: 0;
+	background: transparent;
+	color: var(--green-d);
+	font: 600 15px/1.35 system-ui, sans-serif;
+	cursor: pointer
+}
+
+#tj-addHours span {
+	font: 500 21px/1 system-ui, sans-serif
+}
+
+#tj-addHours:hover {
+	text-decoration: underline;
+	text-underline-offset: 3px
+}
+
+@media (min-width: 780px) {
+	#tj .availability-fields {
+		grid-template-columns: 1.2fr 1fr 1fr auto;
+		align-items: end;
+		column-gap: 16px
+	}
+
+	#tj-addHours {
+		grid-column: auto
+	}
+}
+
 #tj #tj-times {
 	list-style: none;
 	padding: 0;
