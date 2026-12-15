@@ -2330,13 +2330,14 @@ h1[tabindex="-1"]:focus {
 #payment-choices::backdrop { background:#18241194 }
 .payment-head { display:flex; justify-content:space-between; align-items:center; gap:8px }
 .payment-head h2,.payment-grid h3 { margin:0 }
-.payment-head button { width:44px; height:44px; border:0; border-radius:50%; background:transparent; color:var(--green-d); font-size:24px; cursor:pointer }
+.payment-rate { margin:4px 0 12px; line-height:1.4 }
+.payment-head button { flex:none; width:44px; height:44px; border:0; border-radius:50%; background:transparent; color:var(--green-d); font-size:24px; cursor:pointer }
 .payment-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px }
 .payment-grid section { display:flex; flex-direction:column; gap:4px; padding:14px; background:white; border:1px solid var(--line); border-radius:16px }
 .payment-grid section:first-child { border:2px solid var(--green) }
 .payment-grid strong { font:700 21px Poppins,sans-serif; color:var(--green-d) }
 .payment-grid p { margin:0 0 auto; line-height:1.4 }
-.payment-grid .btn { min-height:46px; margin-top:7px; text-align:center }
+.payment-grid .btn { display:flex; align-items:center; justify-content:center; min-height:50px; padding:10px 16px; margin-top:7px; text-align:center }
 @media(max-width:760px) {
 	.hero-actions { display:grid; gap:0 }
 	.schedule li b::after { content:" ET"; font-size:.88em }
@@ -2354,6 +2355,9 @@ h1[tabindex="-1"]:focus {
 	.hero .lead,.hero .rate { font-size:16px }
 	#payment-choices { padding:13px }
 	.payment-head h2 { font-size:21px }
+	.payment-grid section { padding:10px 12px }
+	.payment-grid .btn { margin-top:4px }
+	.payment-rate { margin:0; font-size:15px }
 }
 
 .policy-page { max-width:740px; margin:auto; padding:24px 20px 42px }

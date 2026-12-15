@@ -34,7 +34,7 @@ const ADDRESSES = [
 	["localhost", "preview", "local copy"],
 ];
 // Public entry points are visible on each version.
-const VISIBLE_PATHS = ["/call/maggie", "/app", "/office-hours/options"];
+const VISIBLE_PATHS = ["/call/maggie", "/app"];
 // Private lessons are outside the public signup flow.
 const HIDDEN_PATHS = /^\/book(\/|$)/;
 const NAV = ["Home", "Book a call", "About us"];
@@ -77,11 +77,21 @@ frame.onload = async () => {
   r.panels = [...d.querySelectorAll("[data-panel]")].map((p) => p.dataset.panel);
   r.goTargets = [...new Set([...d.querySelectorAll("[data-go],nav [data-tab]")].map((b) => b.dataset.go || b.dataset.tab))];
   r.links = [...d.querySelectorAll("a[data-api-path]")].map((a) => ({ path: a.dataset.apiPath, href: a.href, text: a.textContent.trim(), shown: shown(a) }));
-  $("payment-options").click();
+  const trigger = $("payment-options");
+  r.paymentLink = shown(trigger) && trigger.href === new URL("/#payments", w.location.origin).href;
+  trigger.focus();
+  trigger.click();
   const dialog = $("payment-choices");
-  r.payment = dialog.open && dialog.innerText.includes("$110 per week") &&
+  r.payment = dialog.open && dialog.innerText.includes("$100 per week") && dialog.innerText.includes("$110 per week") &&
+    dialog.innerText.includes("every 7 days until you cancel") && dialog.innerText.includes("1–4 weeks") &&
+    dialog.innerText.includes("No automatic renewal") &&
     [...dialog.querySelectorAll("a")].filter(shown).map(a=>a.dataset.apiPath).join() === "/office-hours,/office-hours/one-time";
-  dialog.close();
+  // The hosted simulation prevents submit events, even for method="dialog".
+  const blockSubmit = event => event.preventDefault();
+  d.addEventListener("submit", blockSubmit, true);
+  dialog.querySelector('[aria-label="Close payment options"]').click();
+  d.removeEventListener("submit", blockSubmit, true);
+  r.dismissed = !dialog.open && d.activeElement === $("payment-options");
   r.urls = [];
   for (const el of d.querySelectorAll("[href],[src],[action]")) for (const a of ["href", "src", "action"]) if (el.hasAttribute(a)) r.urls.push(el[a] || el.getAttribute(a));
   r.forms = {};
@@ -177,7 +187,9 @@ try {
 			where("weekly rates or free call missing");
 		if (!r.zone.includes("Eastern") || JSON.stringify(r.schedule) !== JSON.stringify(SCHEDULE))
 			where("weekly schedule differs from the four office-hours subjects");
+		if (!r.paymentLink) where("the payment link must open the same comparison in a new tab");
 		if (!r.payment) where("payment comparison missing either offer");
+		if (!r.dismissed) where("close button must dismiss payment options and return focus without submitting a form");
 		if (!r.keyboard) where("availability control is not keyboard operable");
 		if (r.brand !== "book") where("the logo does not lead to the home page");
 		for (const target of r.goTargets) if (!r.panels.includes(target)) where(`a button opens "${target}", which is not a page`);
