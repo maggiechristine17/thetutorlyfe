@@ -10,9 +10,10 @@ export function checkEnrollment(path, html) {
 		assert.match(html, /<h2>Privacy<\/h2>/, "Missing privacy information");
 		return;
 	}
+	assert.doesNotMatch(html, /\$50\b|promo(?:tion)? code|discount code|each extra subject/i, "Retired price or private offer");
 	if (path === "/office-hours/options") {
 		for (const [link, [, amount]] of offers) {
-			assert.ok(html.includes('href="' + link + '"') && html.includes("$" + amount + " per week"), "Missing payment option " + link);
+			assert.ok(html.includes('href="' + link + '"') && html.includes("$" + amount + " a week per subject"), "Missing payment option " + link);
 		}
 		return;
 	}
@@ -20,7 +21,8 @@ export function checkEnrollment(path, html) {
 	const config = html.match(/<script type="application\/json" id="cfg">(.*?)<\/script>/s);
 	assert.ok(config && html.includes('id="go"') && html.includes('id="subs"'), "Enrollment form missing");
 	const c = JSON.parse(config[1]);
-	assert.deepEqual([c.plan, c.first, c.extra, c.preview, c.sandbox, c.ready], [plan, price, 50, false, false, true]);
+	assert.deepEqual([c.plan, c.subjectPrice, c.preview, c.sandbox, c.ready], [plan, price, false, false, true]);
+	assert.ok(!("extra" in c) && html.includes("$" + price + " a week per subject"), "Unexpected pricing structure");
 	assert.deepEqual(c.subjects.map(s => s.name), ["Algebra 1", "Algebra 2", "Geometry", "SAT Math"]);
 	assert.ok(c.subjects.every(s => s.dates[0].length && Array.isArray(s.notices)), "Class review missing");
 	assert.equal(c.liveEnrollment, true, "Live enrollment configuration is incomplete");
