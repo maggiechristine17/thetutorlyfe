@@ -123,7 +123,7 @@ frame.onload = async () => {
   r.panels = [...d.querySelectorAll("[data-panel]")].map((p) => p.dataset.panel);
   r.goTargets = [...new Set([...d.querySelectorAll("[data-go],nav [data-tab]")].map((b) => b.dataset.go || b.dataset.tab))];
   r.links = [...d.querySelectorAll("a[data-api-path]")].map((a) => ({
-    path: a.dataset.apiPath, href: a.href, text: a.textContent.trim(), shown: shown(a),
+    path: a.dataset.apiPath, href: a.href, disabled: a.getAttribute("aria-disabled")==="true", text: a.textContent.trim(), shown: shown(a),
     comparison: a.closest("#payment-choices") && /^#compare-[a-f0-9-]{36}$/.test(a.hash) ? a.hash : "",
   }));
   const trigger = $("payment-options");
@@ -152,9 +152,11 @@ frame.onload = async () => {
   });
   resizeHome(1280, 900);
   const comparison = [...dialog.querySelectorAll("a")].map(a=>a.hash);
-  r.comparisonDestinations = [...dialog.querySelectorAll("a")].every(a =>
-    a.href === new URL(a.dataset.apiPath + a.hash, w.FORMS_API).href && /^#compare-[a-f0-9-]{36}$/.test(a.hash));
-  r.payment = comparison.length === 2 && comparison[0].startsWith("#compare-") && comparison[0] === comparison[1] &&
+  const choices = [...dialog.querySelectorAll("a")];
+  r.comparisonDestinations = w.onLiveSite()
+    ? choices.every(a => a.href === new URL(a.dataset.apiPath + a.hash, w.FORMS_API).href && /^#compare-[a-f0-9-]{36}$/.test(a.hash))
+    : choices.every(a => !a.hasAttribute("href") && a.getAttribute("aria-disabled")==="true");
+  r.payment = comparison.length === 2 && (!w.onLiveSite() || comparison[0].startsWith("#compare-")) && comparison[0] === comparison[1] &&
     dialog.open && dialog.innerText.includes("$100 a week per subject") && dialog.innerText.includes("$110 a week per subject") &&
     !/[$]50|promo(?:tion)? code|discount code/i.test(dialog.innerText) &&
     dialog.innerText.includes("every 7 days until you cancel") && dialog.innerText.includes("1–4 weeks") &&
@@ -238,6 +240,8 @@ const failures = [];
 const fail = (message) => failures.push(message);
 
 // 1. Source: no page or script may name a booking or payment server except the switch.
+if (/jacobdanderson\.net|testApplications|preview\.invalid/.test(readFileSync(join(ROOT, SWITCH), "utf8")))
+	fail("The production switch includes a private service");
 const tracked = execFileSync("git", ["ls-files", "-z"], {cwd: ROOT, encoding: "utf8"}).split("\0").filter(Boolean);
 for (const file of tracked) {
 	if (file === SWITCH || file.startsWith("tests/") || file.startsWith(".github/") || file.endsWith(".md")) continue;
@@ -280,7 +284,7 @@ try {
 	console.log(`${"Address".padEnd(42)} ${"Version".padEnd(8)} ${"Booking links → server".padEnd(42)} ${"Forms sent".padEnd(28)} Search`);
 	ADDRESSES.forEach(([host, version, label], i) => {
 		const live = version === "live";
-		const api = live ? LIVE_API : PREVIEW_API;
+		const api = live ? LIVE_API : null;
 		const where = (problem) => fail(`${host} (${label}): ${problem}`);
 		const r = results[i];
 		if (r.error) return where(r.error);
@@ -289,7 +293,10 @@ try {
 		if (live && r.robots.length) where(`live page has robots "${r.robots.join(", ")}"`);
 		if (!live && !r.robots.includes("noindex")) where("preview page is not marked noindex");
 
-		for (const link of r.links) if (link.href !== api + link.path + link.comparison) where(`"${link.text}" goes to ${link.href}, expected ${api}${link.path}`);
+		for (const link of r.links) {
+			if (live && (link.disabled || link.href !== api + link.path + link.comparison)) where(`Incorrect live link for ${link.path}`);
+			if (!live && (link.href || !link.disabled)) where(`Unexpected off-site action for ${link.path}`);
+		}
 		for (const path of VISIBLE_PATHS) if (!r.links.some((link) => link.path === path && link.shown)) where(`no visible ${path} link`);
 		for (const link of r.links) if (HIDDEN_PATHS.test(link.path)) where(`"${link.text}" links to ${link.path}, which the website doesn't offer`);
 		if (r.nav.join(" · ") !== NAV.join(" · ")) where(`top menu is "${r.nav.join(" · ")}", expected "${NAV.join(" · ")}"`);
@@ -311,7 +318,7 @@ try {
 		for (const target of r.goTargets) if (!r.panels.includes(target)) where(`a button opens "${target}", which is not a page`);
 		const other = live ? new URL(PREVIEW_API).host : new URL(LIVE_API).host;
 		for (const url of r.urls) if (url.includes(other)) where(`page links to ${url}`);
-		if (r.formsApi !== api + "/forms") where(`forms would post to ${r.formsApi}`);
+		if (r.formsApi !== (live ? api + "/forms" : null)) where(`forms would post to ${r.formsApi}`);
 
 		const words = r.text.match(PREVIEW_WORDS);
 		if (words) where(`shows preview wording "${words[0]}"`);
@@ -346,26 +353,21 @@ try {
 			if (r.tutorForm.done || r.callForm.done) where("a form accepted a submission");
 		}
 
-		const servers = [...new Set(r.links.map((link) => new URL(link.href).host))].join(", ");
+		const servers = live ? new URL(api).host : "blocked";
 		const forms = live ? `${posts.length}/2 to ${API_HOSTS[0]}` : "0 (blocked)";
 		console.log(`${host.padEnd(42)} ${version.padEnd(8)} ${`${r.links.length} → ${servers}`.padEnd(42)} ${forms.padEnd(28)} ${live ? "indexable" : "noindex"}`);
 	});
 
-	// Supplying the same marker to another host must not make it writable.
+	// A private server marker must never turn on application capture in the public build.
 	requests.length = 0;
 	captureFixture = true;
-	const [privateSite, other] = await Promise.all([PRIVATE_HOST, "staging.thetutorlyfe.com"].map(host => render(host, port)));
-	if (privateSite.error || other.error) fail(privateSite.error || other.error);
-	else {
-		if (privateSite.hasNotice || privateSite.forms["tj-apply"].disabled || !privateSite.tutorForm.sent ||
-			!privateSite.failedSafely || !privateSite.keptAnswers || !privateSite.robots.includes("noindex") || privateSite.site !== "preview")
-			fail("Private applications must recover from expired access and confirm only after capture");
-		if (!privateSite.forms.callForm.disabled || privateSite.callForm.done || !other.applicationNotice || other.tutorForm.done)
-			fail("The capture marker enabled another form or another host");
-		if (requests.length !== 2 || requests.some(q => q.host !== PRIVATE_HOST || q.origin !== `https://${PRIVATE_HOST}` ||
-			q.method !== "POST" || q.path !== "/forms" || new URLSearchParams(q.body).get("form-name") !== "tutor-application"))
-			fail("Expected only an isolated tutor application and its retry");
+	for (const address of [PRIVATE_HOST, "staging.thetutorlyfe.com"]) {
+		const copy = await render(address, port);
+		if (copy.error || !copy.forms["tj-apply"].disabled || !copy.forms.callForm.disabled ||
+			copy.tutorForm.done || copy.callForm.done || !copy.robots.includes("noindex") ||
+			copy.links.some(link => link.href || !link.disabled)) fail(`Private controls exposed on ${address}`);
 	}
+	if (requests.length) fail("A copy with a private marker contacted a service");
 } finally {
 	server?.close();
 	rmSync(work, {recursive: true, force: true});
@@ -375,7 +377,7 @@ if (failures.length) {
 	console.error(`\n${failures.length} problem(s):\n- ${failures.join("\n- ")}`);
 	process.exit(1);
 }
-console.log(`\nPassed: ${ADDRESSES.length} addresses plus private application capture and retry. Read-only previews sent nothing.`);
+console.log(`\nPassed: ${ADDRESSES.length} addresses. Off-site copies remained read-only with and without private markers.`);
 
 function serve(request, response) {
 	const url = new URL(request.url, "https://local");

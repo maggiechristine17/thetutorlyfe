@@ -178,12 +178,11 @@ function blockForm(id) {
 				try {
 					const r = await fetch(window.tutorApplicationURL, {
 						method: "POST",
-						...(!onLiveSite() && {mode: "same-origin", redirect: "error"}),
 						headers: {"Content-Type": "application/x-www-form-urlencoded"},
 						body: new URLSearchParams({"form-name": "tutor-application", ...x}).toString(),
 					});
 					// A login page or generic host response is not a captured application.
-					ok = r.ok && (onLiveSite() || (await r.json())?.ok === true);
+					ok = r.ok;
 				} catch (_) {
 				}
 			}

@@ -6,7 +6,7 @@ if (typeof paymentChoices.showModal === "function") {
 		opener = trigger;
 		// A trip back from checkout restores this comparison. New visits start with a blank order.
 		const comparison = history.state?.comparison || globalThis.crypto?.randomUUID?.();
-		if (comparison) {
+		if (comparison && onLiveSite()) {
 			history.replaceState({ ...history.state, comparison }, "", location.href);
 			for (const link of paymentChoices.querySelectorAll("a[data-api-path]")) {
 				link.hash = "compare-" + comparison;
@@ -41,7 +41,7 @@ if (typeof paymentChoices.showModal === "function") {
 	paymentChoices.querySelector(".payment-head button").addEventListener("click", () => paymentChoices.close());
 	paymentChoices.addEventListener("close", () => {
 		if (paymentChoices.open) return;
-		for (const link of paymentChoices.querySelectorAll("a[data-api-path]")) link.hash = "";
+		for (const link of paymentChoices.querySelectorAll("a[href][data-api-path]")) link.hash = "";
 		if (history.state?.paymentSource) history.back();
 		else if (location.hash === "#payments") history.replaceState(null, "", location.pathname + location.search);
 		const target = opener?.getClientRects().length ? opener : triggers[0];

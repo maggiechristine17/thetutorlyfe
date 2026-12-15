@@ -1,17 +1,11 @@
-/* Only the two live hosts use production services. Booking and sign-in links name only a path. */
+/* Only the public site can open accounts, start bookings or collect applications. */
 (() => {
-	const LIVE_SITES = ["thetutorlyfe.com", "www.thetutorlyfe.com"];
-	const live = LIVE_SITES.includes(location.hostname);
-	const API = live ? "https://api.thetutorlyfe.com" : "https://api.thetutorlyfe.jacobdanderson.net";
-	const root = document.documentElement;
-
-	root.dataset.site = live ? "live" : "preview";
+	const live = ["https://thetutorlyfe.com", "https://www.thetutorlyfe.com"].includes(location.origin);
+	const api = "https://api.thetutorlyfe.com";
+	document.documentElement.dataset.site = live ? "live" : "preview";
 	window.onLiveSite = () => live;
-	window.FORMS_API = API + "/forms";
-
-	// The private host signals when it can capture applications. It must authorize each POST independently.
-	const capture = location.origin === "https://thetutorlyfe.jacobdanderson.net" && root.dataset.testApplications === "capture";
-	window.tutorApplicationURL = live ? window.FORMS_API : capture ? location.origin + "/forms" : null;
+	window.FORMS_API = live ? api + "/forms" : null;
+	window.tutorApplicationURL = window.FORMS_API;
 
 	if (!live) {
 		const robots = document.createElement("meta");
@@ -23,7 +17,13 @@
 	document.addEventListener("DOMContentLoaded", () => {
 		for (const link of document.querySelectorAll("a[data-api-path]")) {
 			const path = link.dataset.apiPath;
-			if (/^\/[A-Za-z0-9/_-]*$/.test(path)) link.href = API + path;
+			if (live && /^\/[A-Za-z0-9/_-]*$/.test(path)) {
+				link.href = api + path;
+			} else {
+				link.removeAttribute("href");
+				link.setAttribute("role", "link");
+				link.setAttribute("aria-disabled", "true");
+			}
 		}
 	});
 })();

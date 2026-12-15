@@ -1,7 +1,7 @@
 (() => {
 	function show() {
 		let name = location.hash.slice(1);
-		if (name === "call") {
+		if (name === "call" && onLiveSite()) {
 			location.replace(document.querySelector("nav [data-api-path]").href);
 			return;
 		}

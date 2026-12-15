@@ -15,21 +15,15 @@ The main website for The Tutor Lyfe: `index.html` plus the `assets` and `img` fo
 
 Cloudflare (Worker `square-feather-ec59`) deploys this site automatically whenever `main` changes. Settings are in `wrangler.jsonc`; files listed in `.assetsignore` are not published. An address that isn't a file gets `404.html` (status 404), which links back to the home page.
 
-## Live and preview versions
+## Production addresses
 
-All addresses use the same page content, navigation, sign-in and application form. The hostname selects the backend and permissions at runtime, so merging `dev` into `main` requires no URL or copy changes.
+Only `https://thetutorlyfe.com` and `https://www.thetutorlyfe.com` use the live
+booking and sign-in service at `https://api.thetutorlyfe.com`. Other hosts show
+a read-only copy. They have no API links or writable forms. Use the paired
+`dev` branches for a working private walkthrough.
 
-| Website address                                                                               | API                                   | Submissions | Search    |
-|-----------------------------------------------------------------------------------------------|---------------------------------------|-------------|-----------|
-| `thetutorlyfe.com` and `www.thetutorlyfe.com`                                                 | `api.thetutorlyfe.com`                | Enabled     | Indexable |
-| `thetutorlyfe.jacobdanderson.net` | `api.thetutorlyfe.jacobdanderson.net` | Private tutor application capture when available | Noindex |
-| All other addresses, including Cloudflare previews and local copies | `api.thetutorlyfe.jacobdanderson.net` | Blocked | Noindex |
-
-The private website accepts a tutor application for testing only when its HTTPS response includes `data-test-applications="capture"` on `<html>`. This signals availability only. The same-origin `POST /forms` endpoint must independently authenticate the developer and store the application in the isolated test inbox. A JSON `{"ok":true}` confirms capture. Redirects and sign-in pages leave the answers available for retry. The flag is absent from static files and ignored on other hosts.
-
-Use paths such as `data-api-path="/call/maggie"` in `index.html`. Only `assets/site-version.js` names the booking servers.
-
-`node tests/check-site-versions.mjs` opens the site in headless Chrome under each address and checks what a crawler receives, what a parent sees, where every booking link goes, and where each form can submit. It uses a stand-in booking server, so nothing real is sent. GitHub runs it on every push and pull request.
+Put API paths in `data-api-path`. Keep the public origin in `assets/site-version.js`.
+Run `node tests/check-site-versions.mjs` to check the public and read-only versions.
 
 GitHub also builds the site the way Cloudflare does, without uploading anything (`wrangler deploy --dry-run`, using the Wrangler version locked in `tests/package-lock.json`). A failed "cloudflare-build" check on GitHub shows the error. It catches a broken `wrangler.jsonc`, a missing assets folder and files over Cloudflare's 25 MiB limit. It can't catch problems on Cloudflare's side, a compatibility date set in the future, or settings only the preview deploy uses.
 
