@@ -113,6 +113,9 @@ frame.onload = async () => {
   r.text = d.body.innerText.replace("Applications cannot be submitted on this site.", "").replace(/\\s+/g, " ");
   r.lastProfileLink = d.querySelector('[data-panel="about"] .card:last-child .profile-call')?.dataset.apiPath;
   r.offer = d.querySelector(".hero").innerText;
+  const footer = d.querySelector("footer");
+  r.contact = [...footer.querySelectorAll("a")].some(a => shown(a) && a.href === "mailto:thetutorlyfe@gmail.com");
+  r.footerPolicy = !!footer.querySelector('a[href*="policies"]') || /privacy/i.test(footer.innerText);
   r.schedule = [...d.querySelectorAll(".schedule li")].map(row =>
     [...row.querySelectorAll("h3, span")].filter(shown).map(el => el.textContent.trim()));
   r.zone = d.querySelector(".schedule-head").innerText;
@@ -250,8 +253,10 @@ for (const file of tracked) {
 // 2. Crawlers that don't run scripts get the same file at every address. It must be the live page.
 const page = readFileSync(join(ROOT, "index.html"), "utf8");
 const policy = readFileSync(join(ROOT, "policies.html"), "utf8");
-if (!page.includes('href="policies.html"') || !policy.includes("Renewals and cancellations") || !policy.includes("<h2>Privacy</h2>"))
-	fail("The homepage must link to a policy page with cancellation and privacy information");
+if (!policy.includes("Renewals and cancellations") || !policy.includes("<h2>Privacy</h2>") || !policy.includes("mailto:thetutorlyfe@gmail.com"))
+	fail("Enrollment must retain the policy page with cancellation, privacy and contact information");
+if (page.includes("hello@thetutorlyfe.com") || !page.includes('href="mailto:thetutorlyfe@gmail.com">email your application'))
+	fail("The tutor application must use the public contact address");
 const rawText = page.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]*>/g, " ");
 if (/<meta[^>]+name=["']?robots/i.test(page)) fail("index.html has a robots meta tag; the live page must stay indexable");
 const rawPreview = rawText.match(PREVIEW_WORDS);
@@ -297,6 +302,9 @@ try {
 		if (r.panels.includes("try") || r.panels.includes("call") || /Daily personalized support|Start practice|SAT Prep|Try the student dashboard/i.test(r.text)) where("retired offer is public");
 		if (!["Algebra 1", "Algebra 2", "Geometry", "SAT Math", "questions", "two one-hour online sessions each week"].every(text => r.offer.includes(text)) || !r.offer.includes("$100 a week per subject") || !/free 15-minute (?:video )?call/i.test(r.offer))
 			where("weekly rate or free call missing");
+		if (!/personalized answers to homework questions throughout the week at no extra cost/i.test(r.offer) || /unlimited/i.test(r.offer))
+			where("weekly homework support must be clear without promising unlimited replies");
+		if (!r.contact || r.footerPolicy) where("the footer should offer a direct email contact in place of the policy link");
 		if (/\$50\b|promo(?:tion)? code|discount code/i.test(r.offer)) where("retired pricing or private offer in the homepage");
 		if (!r.zone.includes("Eastern") || JSON.stringify(r.schedule) !== JSON.stringify(SCHEDULE))
 			where("weekly schedule differs from the four office-hours subjects");
