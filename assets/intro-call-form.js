@@ -27,7 +27,7 @@
 		$("callCopy").hidden = ok;
 		if (!ok) {
 			$("callDoneH").textContent = "We couldn't send your request.";
-			$("callDoneP").textContent = "Copy your answers below and email them to hello@thetutorlyfe.com.";
+			$("callDoneP").textContent = "Copy your answers below and email them to thetutorlyfe@gmail.com.";
 			$("callText").value = "Intro call request\n" + Object.entries(x).filter(([, v]) => v).map(([k, v]) => k + ": " + v).join("\n");
 		}
 	});
