@@ -1,0 +1,1 @@
+(function(){var h=location.hostname;if(!/thetutorlyfe\.com$/.test(h))return;document.querySelectorAll('a[data-sub]').forEach(function(a){var s=a.getAttribute('data-sub'),x=a.getAttribute('data-hash')||'';a.href=(s==='main'?'https://thetutorlyfe.com/':'https://'+s+'.thetutorlyfe.com/')+x;});})();
